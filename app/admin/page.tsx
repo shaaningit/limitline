@@ -48,7 +48,8 @@ export default async function AdminQueuePage({ searchParams }: PageProps<"/admin
             {queue.map((e) => (
               <li key={e.id} className={e.id === selectedId ? "me" : undefined}>
                 <Link href={`/admin?entry=${e.id}`} aria-current={e.id === selectedId ? "true" : undefined}>
-                  {e.profiles?.display_name} · {QUESTS[e.quest_id].label}
+                  {e.profiles?.display_name} · {e.brand_quests ? `${e.brand_quests.brand}: ` : ""}
+                  {QUESTS[e.quest_id].label}
                 </Link>
                 {e.suggested && <span className="badge">From Strava</span>}
                 <span className="muted small">

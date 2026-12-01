@@ -130,11 +130,12 @@ export function percentBeyond(questId: QuestId, limit: number, result: number): 
   return Math.round(raw * 1000) / 10; // one decimal place
 }
 
+// The limit and % are still worked out, but only as a cheat check for the founder: embers
+// are the same for every finished quest (Nov 30). Posting it is what doubles them.
 export interface Evaluation {
   limitBefore: number | null;
   percent: number | null; // null when there was no limit to compare against
   beatLimit: boolean;
-  doublingUnlocked: boolean;
   embers: number;
   needsConfirm: boolean; // admin double-check (D17)
 }
@@ -143,11 +144,10 @@ export function evaluate(entry: VerifiedEntry, seed: Seed | undefined, history: 
   const before = limitBefore(entry.questId, seed, history, entry.activityAt);
   const percent = before.limit === null ? null : percentBeyond(entry.questId, before.limit, entry.value);
   const beatLimit = percent !== null && percent > 0;
-  const doublingUnlocked = before.effortCount >= EMBERS.minEffortsToDouble;
-  const embers = EMBERS.base * (beatLimit && doublingUnlocked ? EMBERS.beatMultiplier : 1);
+  const embers = EMBERS.base;
   // D17: confirm an athlete's first result for a quest type, or a jump over the threshold.
   const needsConfirm = before.entriesBefore === 0 || (percent !== null && percent > CONFIRM_ABOVE_PERCENT);
-  return { limitBefore: before.limit, percent, beatLimit, doublingUnlocked, embers, needsConfirm };
+  return { limitBefore: before.limit, percent, beatLimit, embers, needsConfirm };
 }
 
 // Re-evaluates every entry in activity order. Corrections just change an entry and rerun this,
@@ -267,9 +267,9 @@ export function buildBoard(entries: BoardInput[], sport: Sport, week: string, ti
 
 export function embersExplainer(): string[] {
   return [
-    `Complete a quest: ${EMBERS.base} embers.`,
-    `Beat your own limit: ${EMBERS.base * EMBERS.beatMultiplier} embers (double).`,
-    `Doubling starts once you have ${EMBERS.minEffortsToDouble} efforts of a quest type.`,
+    `Finish a quest: ${EMBERS.base} embers.`,
+    `Post it on Instagram with @limitline as a collaborator: ${EMBERS.base * EMBERS.postMultiplier} embers in total (double).`,
+    "Brand quests work the same way, and the brand picks winners for its prize.",
     "Spend embers in the Shop.",
     "Log at least one activity every week (Monday to Sunday) to grow your streak.",
   ];

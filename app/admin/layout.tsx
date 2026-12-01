@@ -14,6 +14,12 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           <Link className="button" href="/admin">
             Queue
           </Link>
+          <Link className="button" href="/admin/posts">
+            Posts
+          </Link>
+          <Link className="button" href="/admin/brands">
+            Brand quests
+          </Link>
           <Link className="button" href="/admin/athletes">
             Athletes &amp; seeds
           </Link>

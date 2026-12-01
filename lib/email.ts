@@ -1,4 +1,4 @@
-import { formatPercent, formatValue } from "@/lib/format";
+import { formatValue } from "@/lib/format";
 import { EMBERS, QUESTS, REJECT_REASONS, type QuestId, type RejectReason } from "@/lib/rules/config";
 
 export interface EmailMessage {
@@ -23,23 +23,15 @@ const appLink = () => `${process.env.APP_URL ?? ""}/quests`;
 export function resultEmail(to: string, r: ResultFacts): EmailMessage {
   const quest = QUESTS[r.questId].label;
   const time = r.value === null ? "" : formatValue(r.questId, r.value);
-  if (r.beatLimit && r.percent !== null) {
-    const doubled = Number(r.embers) > EMBERS.base;
-    return {
-      to,
-      subject: `You beat your ${quest} limit: ${formatPercent(r.percent)}`,
-      text: [
-        `You beat your ${quest} limit: ${time}, ${formatPercent(r.percent)}${doubled ? ", double embers" : ""}.`,
-        `+${r.embers} embers.`,
-        "",
-        `See it on LIMITLINE: ${appLink()}`,
-      ].join("\n"),
-    };
-  }
   return {
     to,
     subject: `Quest done: ${quest}`,
-    text: [`Quest done: ${quest}${time ? ` in ${time}` : ""}. +${r.embers} embers.`, "", `LIMITLINE: ${appLink()}`].join("\n"),
+    text: [
+      `Quest done: ${quest}${time ? ` in ${time}` : ""}. +${r.embers} embers.`,
+      `Post it on Instagram with @limitline as a collaborator and your embers double (${Number(r.embers) * EMBERS.postMultiplier} in total).`,
+      "",
+      `LIMITLINE: ${appLink()}`,
+    ].join("\n"),
   };
 }
 
@@ -49,10 +41,7 @@ export function correctionEmail(to: string, r: ResultFacts, embersBefore: number
   const lines =
     r.status === "rejected"
       ? [`The founder corrected your ${quest} result: it no longer counts (${REJECT_REASONS[r.rejectReason!]}).`]
-      : [
-          `The founder corrected your ${quest} result${r.value === null ? "" : ` to ${formatValue(r.questId, r.value)}`}.`,
-          r.beatLimit && r.percent !== null ? `It's now ${formatPercent(r.percent)} beyond your limit.` : "",
-        ];
+      : [`The founder corrected your ${quest} result${r.value === null ? "" : ` to ${formatValue(r.questId, r.value)}`}.`];
   const after = r.status === "rejected" ? 0 : Number(r.embers);
   if (embersBefore !== null && embersBefore !== after) lines.push(`Embers: ${embersBefore} → ${after}.`);
   return {

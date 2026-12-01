@@ -6,8 +6,8 @@ import { submitLink, type LinkState } from "./actions";
 
 const initial: LinkState = { message: "", link: "" };
 
-export function LinkForm({ questId, instant }: { questId: QuestId; instant: boolean }) {
-  const [state, action, pending] = useActionState(submitLink.bind(null, questId), initial);
+export function LinkForm({ questId, brandQuestId = null, instant }: { questId: QuestId; brandQuestId?: string | null; instant: boolean }) {
+  const [state, action, pending] = useActionState(submitLink.bind(null, questId, brandQuestId), initial);
   return (
     <form action={action}>
       <div className="field">

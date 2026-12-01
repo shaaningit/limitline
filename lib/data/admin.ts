@@ -31,12 +31,13 @@ export interface AdminEntry extends DbEntry {
   strava_note: string | null;
   suggested: Suggested | null;
   profiles?: { display_name: string; signed_up_at: string } | null;
+  brand_quests?: { brand: string; title: string } | null;
 }
 
 export async function getQueue(supabase: Supabase) {
   const { data, error } = await supabase
     .from("entries")
-    .select(`${ENTRY_COLUMNS}, profiles(display_name, signed_up_at)`)
+    .select(`${ENTRY_COLUMNS}, profiles(display_name, signed_up_at), brand_quests(brand, title)`)
     .eq("status", "waiting")
     .order("submitted_at", { ascending: true }); // oldest first (14A)
   if (error) throw new Error("Couldn't load the queue");

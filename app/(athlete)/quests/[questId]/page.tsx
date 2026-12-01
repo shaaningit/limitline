@@ -2,11 +2,10 @@ import Link from "next/link";
 import { Reveal } from "@/components/motion";
 import { notFound } from "next/navigation";
 import { StravaConnectButton, StravaReturnMessage } from "@/components/strava-connect";
-import { getMyQuests, getMyStrava } from "@/lib/data/athlete";
+import { getMyStrava } from "@/lib/data/athlete";
 import { requireAthlete } from "@/lib/data/session";
-import { formatValue } from "@/lib/format";
 import { questRules } from "@/lib/rules";
-import { QUESTS, QUEST_IDS, type QuestId } from "@/lib/rules/config";
+import { EMBERS, QUESTS, QUEST_IDS, type QuestId } from "@/lib/rules/config";
 import { stravaEnabled } from "@/lib/strava/config";
 import { LinkForm } from "./link-form";
 
@@ -24,9 +23,8 @@ export default async function QuestPage({ params, searchParams }: PageProps<"/qu
   const rules = questRules(questId);
 
   const session = await requireAthlete();
-  const [{ limits, minEfforts }, strava] = await Promise.all([getMyQuests(session), getMyStrava(session)]);
+  const strava = await getMyStrava(session);
   const enabled = stravaEnabled();
-  const limit = limits.find((l) => l.questId === questId)!;
 
   return (
     <>
@@ -37,21 +35,9 @@ export default async function QuestPage({ params, searchParams }: PageProps<"/qu
         </Link>
       </p>
       <h1 className="ltitle">{quest.label}</h1>
-      <p>
-        Your limit:{" "}
-        {limit.limit === null ? (
-          <span className="muted">none yet. Your first one sets it.</span>
-        ) : (
-          <>
-            <span className="num ok">{formatValue(questId, limit.limit)}</span>
-            {limit.effortCount < minEfforts && (
-              <span className="muted small">
-                {" "}
-                · {limit.effortCount} of {minEfforts} efforts logged
-              </span>
-            )}
-          </>
-        )}
+      <p className="reward-line">
+        <span className="ok">+{EMBERS.base} embers</span> when it&apos;s checked ·{" "}
+        <span className="ok">×{EMBERS.postMultiplier}</span> when you post it
       </p>
 
       <h2>What counts</h2>
@@ -67,8 +53,7 @@ export default async function QuestPage({ params, searchParams }: PageProps<"/qu
 
       {enabled && strava && (
         <p className="muted small" style={{ marginTop: "var(--space-2)" }}>
-          Checked with your Strava in seconds. Big jumps (over 10% beyond your limit) get a quick look from the founder.
-          Powered by Strava.
+          Checked with your Strava in seconds. Unusual results get a quick look from the founder. Powered by Strava.
         </p>
       )}
       {enabled && !strava && (

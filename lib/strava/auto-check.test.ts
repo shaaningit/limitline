@@ -96,7 +96,7 @@ describe("autoCheck", () => {
       strava_activity_id: "777",
       percent: 1, // 1500 -> 1485 is 1.0% beyond the limit
       beat_limit: true,
-      embers: 20, // doubled: 6 seed efforts
+      embers: 10, // the same for every finished quest; posting it doubles it later
       checked_by: "strava",
       email_status: null,
     });
@@ -158,16 +158,17 @@ describe("autoCheck", () => {
     }
   });
 
-  it("an older activity recomputes later results in the same write and emails those athletes' corrections", async () => {
+  it("an older activity recomputes later results in the same write, without emails when embers don't move", async () => {
     // Later verified entry e2 (Nov 24 10:00) was compared with the 1500 seed. The new activity
     // (Nov 24 07:00, 1450) comes first, so e2 is now compared with 1450.
-    const e2: DbEntry = { ...verified("e2", 1480, "2026-11-24T10:00:00Z"), percent: 1.3, beat_limit: true, embers: 20 };
+    const e2: DbEntry = { ...verified("e2", 1480, "2026-11-24T10:00:00Z"), percent: 1.3, beat_limit: true, embers: 10 };
     const { deps, writes } = setup({ entries: [waiting(), e2], act: activity(1450) });
     const out = await autoCheck(deps, ATHLETE, "e-new");
     expect(out.status).toBe("verified");
     const rows = writes[0];
     expect(rows.map((r) => r.id).sort()).toEqual(["e-new", "e2"]);
-    expect(rows.find((r) => r.id === "e2")).toMatchObject({ beat_limit: false, embers: 10, email_status: "pending" });
-    if (out.status === "verified") expect(out.notices).toEqual([{ entryId: "e2", type: "correction" }]);
+    expect(rows.find((r) => r.id === "e2")).toMatchObject({ beat_limit: false, embers: 10 });
+    expect(rows.find((r) => r.id === "e2")).not.toHaveProperty("email_status");
+    if (out.status === "verified") expect(out.notices).toEqual([]);
   });
 });

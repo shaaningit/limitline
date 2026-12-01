@@ -58,12 +58,12 @@ export const QUEST_IDS = Object.keys(QUESTS) as QuestId[];
 export const BOARDS: Sport[] = ["run", "bike", "swim", "hike"];
 
 export const EMBERS = {
-  // Founder sets the real amount before Nov 16 (Open Question 7); 10 is a placeholder.
+  // Every finished quest earns this. The founder sets the real amount; 10 is a placeholder.
   base: 10,
-  // Beating your limit doubles the base (D12).
-  beatMultiplier: 2,
-  // Doubling unlocks once a quest type has this many verified efforts (approved minimum-history rule).
-  minEffortsToDouble: 4,
+  // Posting the quest on Instagram (approved by the founder) earns the quest's embers again,
+  // so a posted quest is worth double (founder, Nov 30: rewards come from quests and posts,
+  // not from beating a limit).
+  postMultiplier: 2,
 };
 
 // Admin double-check: entries this far beyond the limit need a second click (D17).

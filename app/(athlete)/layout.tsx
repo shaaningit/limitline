@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { BottomNav } from "@/components/bottom-nav";
+import { BottomNav, BottomNavView } from "@/components/bottom-nav";
 import { Logo } from "@/components/logo";
 import { Motion } from "@/components/motion";
 import { avatarFromClaims } from "@/lib/avatar";
@@ -18,7 +18,7 @@ export default function AthleteLayout({ children }: LayoutProps<"/">) {
       </header>
       <main className="page">{children}</main>
       {/* The bar shows at once with the silhouette; the photo streams in when the session is read. */}
-      <Suspense fallback={<BottomNav avatarUrl={null} />}>
+      <Suspense fallback={<BottomNavView avatarUrl={null} pathname={null} />}>
         <NavWithAvatar />
       </Suspense>
     </>

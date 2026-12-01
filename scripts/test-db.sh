@@ -27,3 +27,4 @@ for migration in "$ROOT"/supabase/migrations/*.sql; do
 done
 "${PSQL[@]}" < "$ROOT/supabase/tests/access_rules.sql"
 "${PSQL[@]}" < "$ROOT/supabase/tests/waitlist.sql"
+"${PSQL[@]}" < "$ROOT/supabase/tests/posts_and_brand_quests.sql"

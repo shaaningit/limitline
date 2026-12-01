@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { Reveal } from "@/components/motion";
 import { BikeIcon, ChevronIcon, EmberIcon, FlameIcon, HikeIcon, RunIcon, SwimIcon } from "@/components/icons";
-import { ShareButton } from "@/components/share-button";
 import { StravaConnectButton, StravaReturnMessage } from "@/components/strava-connect";
-import { getMyQuests, getMyStrava, type MyEntry } from "@/lib/data/athlete";
+import { getBrandQuests, getMyQuests, getMyStrava, type BrandQuest, type MyEntry } from "@/lib/data/athlete";
 import { requireAthlete } from "@/lib/data/session";
-import { describeResult, formatPercent, formatValue } from "@/lib/format";
-import { BOARDS, EMBERS, QUESTS, REJECT_REASONS, SPORT_LABELS, type RejectReason, type Sport } from "@/lib/rules/config";
+import { formatValue } from "@/lib/format";
+import { BOARDS, EMBERS, QUESTS, QUEST_IDS, REJECT_REASONS, SPORT_LABELS, type RejectReason, type Sport } from "@/lib/rules/config";
 import { stravaEnabled } from "@/lib/strava/config";
 import { markSeen, tickChecklist } from "./actions";
 
@@ -14,21 +13,43 @@ const FOUNDER_STRAVA = process.env.NEXT_PUBLIC_FOUNDER_STRAVA_NAME ?? "the found
 
 const SPORT_ICONS: Record<Sport, typeof RunIcon> = { run: RunIcon, bike: BikeIcon, swim: SwimIcon, hike: HikeIcon };
 
-function statusLine(e: MyEntry): string {
-  const quest = QUESTS[e.quest_id].label;
-  if (e.status === "waiting") return `${quest} · Waiting for check`;
-  if (e.status === "rejected") return `${quest} · ${REJECT_REASONS[e.reject_reason!]}`;
-  if (e.percent === null) return `${quest} · Quest done · +${e.embers} embers`;
-  return e.beat_limit
-    ? `${quest} · ${formatPercent(Number(e.percent))} beyond your limit · ${e.embers} embers`
-    : `${quest} · Quest done · +${e.embers} embers`;
+function questName(e: MyEntry, brands: Map<string, BrandQuest>): string {
+  if (!e.brand_quest_id) return QUESTS[e.quest_id].label;
+  const b = brands.get(e.brand_quest_id);
+  return b ? `${b.brand} · ${b.title}` : `Brand quest · ${QUESTS[e.quest_id].label}`;
+}
+
+function statusLine(e: MyEntry, brands: Map<string, BrandQuest>): string {
+  const name = questName(e, brands);
+  if (e.status === "waiting") return `${name} · Waiting for check`;
+  if (e.status === "rejected") return `${name} · ${REJECT_REASONS[e.reject_reason!]}`;
+  return `${name} · Done · +${e.embers} embers`;
+}
+
+// What to show next to a finished quest: post it, in review, or posted.
+function PostStatus({ e }: { e: MyEntry }) {
+  if (e.status !== "verified") return null;
+  const p = e.post;
+  if (p?.status === "approved") return <span className="chip-post done">Posted · +{p.embers}</span>;
+  if (p?.status === "waiting") return <span className="chip-post wait">Post in review</span>;
+  return (
+    <Link className="chip-post go" href={`/post/${e.id}`}>
+      {p?.status === "rejected" ? "Fix post" : `Post it ×${EMBERS.postMultiplier}`}
+    </Link>
+  );
 }
 
 export default async function QuestsPage({ searchParams }: PageProps<"/quests">) {
-  const { submitted, reason, strava: stravaReturn } = await searchParams;
+  const { submitted, reason, strava: stravaReturn, tab } = await searchParams;
+  const brandsTab = tab === "brands";
   const session = await requireAthlete();
   const { profile } = session;
-  const [{ entries, limits, streak, week, balance, unseen, minEfforts }, strava] = await Promise.all([getMyQuests(session), getMyStrava(session)]);
+  const [{ entries, streak, week, balance, unseen }, strava, brandQuests] = await Promise.all([
+    getMyQuests(session),
+    getMyStrava(session),
+    getBrandQuests(session),
+  ]);
+  const brands = new Map(brandQuests.map((b) => [b.id, b]));
   const offerStrava = stravaEnabled() && !strava;
   const firstRunDone = profile.checklist_followed && profile.checklist_visibility && entries.length > 0;
 
@@ -123,67 +144,69 @@ export default async function QuestsPage({ searchParams }: PageProps<"/quests">)
 
       {/* New results (5A), each card until seen */}
       {unseen.map((e) => (
-        <ResultCard key={e.id} entry={e} />
+        <ResultCard key={e.id} entry={e} name={questName(e, brands)} />
       ))}
 
-      {/* The main action: pick a quest, then paste the link on its page. Grouped by sport. */}
-      {BOARDS.map((sport) => {
-        const group = limits.filter((l) => QUESTS[l.questId].sport === sport);
-        return (
-          <section key={sport} aria-labelledby={`quests-${sport}`}>
-            <h2 id={`quests-${sport}`} className="rv">
-              {SPORT_LABELS[sport]} <span className="muted small">{group.length} quests</span>
-            </h2>
-            <ul className="quest-cards">
-              {group.map((l) => {
-                const quest = QUESTS[l.questId];
-                const Icon = SPORT_ICONS[quest.sport];
-                const unlocked = l.effortCount >= minEfforts;
-                return (
-                  <li key={l.questId} className="rv">
-                    <Link href={`/quests/${l.questId}`} className="tilt" data-tilt="4">
-                      <span className={`sport-badge ${quest.sport}`}>
-                        <Icon size={26} />
-                      </span>
-                      <span className="quest-text">
-                        <span className="quest-name">{quest.label}</span>
-                        <span className="muted small">
-                          {l.limit === null ? (
-                            "No limit yet: your first one sets it"
-                          ) : (
-                            <>
-                              Limit <span className="num">{formatValue(l.questId, l.limit)}</span>
-                            </>
-                          )}
+      {/* Two kinds of quests (Nov 30): LIMITLINE's own, and quests brands sponsor. */}
+      <nav className="quest-tabs" aria-label="Quest type">
+        <Link href="/quests" aria-current={brandsTab ? undefined : "page"} scroll={false}>
+          LIMITLINE <span className="count">{QUEST_IDS.length}</span>
+        </Link>
+        <Link href="/quests?tab=brands" aria-current={brandsTab ? "page" : undefined} scroll={false}>
+          Brands <span className="count">{brandQuests.length}</span>
+          {brandQuests.length > 0 && <span className="live-dot" aria-label="live" />}
+        </Link>
+      </nav>
+
+      {brandsTab ? (
+        <BrandQuestList quests={brandQuests} />
+      ) : (
+        BOARDS.map((sport) => {
+          const group = QUEST_IDS.filter((q) => QUESTS[q].sport === sport);
+          return (
+            <section key={sport} aria-labelledby={`quests-${sport}`}>
+              <h2 id={`quests-${sport}`} className="rv">
+                {SPORT_LABELS[sport]} <span className="muted small">{group.length} quests</span>
+              </h2>
+              <ul className="quest-cards">
+                {group.map((questId) => {
+                  const quest = QUESTS[questId];
+                  const Icon = SPORT_ICONS[quest.sport];
+                  const done = entries.filter((e) => e.quest_id === questId && e.status === "verified").length;
+                  return (
+                    <li key={questId} className="rv">
+                      <Link href={`/quests/${questId}`} className="tilt" data-tilt="4">
+                        <span className={`sport-badge ${quest.sport}`}>
+                          <Icon size={26} />
                         </span>
-                        <span className="progress" aria-label={unlocked ? "Double embers unlocked" : `${l.effortCount} of ${minEfforts} efforts to unlock double embers`}>
-                          <span className="progress-track">
-                            <span className="progress-fill" style={{ width: `${Math.min(100, (l.effortCount / minEfforts) * 100)}%` }} />
-                          </span>
-                          <span className="progress-label" aria-hidden="true">
-                            {unlocked ? "2× unlocked" : `${l.effortCount}/${minEfforts}`}
+                        <span className="quest-text">
+                          <span className="quest-name">{quest.label}</span>
+                          <span className="muted small">
+                            <span className="ok">+{EMBERS.base}</span> · ×{EMBERS.postMultiplier} when posted
+                            {done > 0 ? ` · done ${done}×` : ""}
                           </span>
                         </span>
-                      </span>
-                      <ChevronIcon className="go" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        );
-      })}
+                        <ChevronIcon className="go" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })
+      )}
 
       <section aria-labelledby="results">
         <h2 id="results">Your activities</h2>
         {entries.length === 0 ? (
-          <p className="muted">No activities yet. Pick a quest above and paste your first Strava link.</p>
+          <p className="muted">No activities yet. Pick a quest above, do it, and paste your Strava link.</p>
         ) : (
           <ul className="rows">
             {entries.slice(0, 20).map((e) => (
               <li key={e.id}>
-                <span>{statusLine(e)}</span>
+                <span>{statusLine(e, brands)}</span>
+                <PostStatus e={e} />
               </li>
             ))}
           </ul>
@@ -238,33 +261,26 @@ function ChecklistStep({ done, step, text }: { done: boolean; step: string; text
   );
 }
 
-function ResultCard({ entry }: { entry: MyEntry }) {
-  const percent = entry.percent === null ? null : Number(entry.percent);
-  const doubled = Boolean(entry.beat_limit) && Number(entry.embers) > EMBERS.base;
+function ResultCard({ entry, name }: { entry: MyEntry; name: string }) {
+  const bonus = Number(entry.embers) * (EMBERS.postMultiplier - 1);
   return (
-    <section className="result-card tilt rv" data-tilt="5" aria-label={`New result: ${QUESTS[entry.quest_id].label}`}>
+    <section className="result-card tilt rv" data-tilt="5" aria-label={`Quest done: ${name}`}>
       <p className="muted small" style={{ margin: 0 }}>
-        {QUESTS[entry.quest_id].label} · {formatValue(entry.quest_id, Number(entry.value))}
+        {name}
+        {entry.value !== null ? ` · ${formatValue(entry.quest_id, Number(entry.value))}` : ""}
       </p>
-      {entry.beat_limit && percent !== null ? (
-        <>
-          <p className="hero-number" aria-hidden="true" style={{ margin: "var(--space-1) 0" }}>
-            {formatPercent(percent)}
-          </p>
-          <p>
-            <span className="visually-hidden">{describeResult(percent, true, doubled)}. </span>
-            <span aria-hidden="true">beyond your limit</span>{" "}
-            <span className="badge">{doubled ? `2× embers · +${entry.embers}` : `+${entry.embers} embers`}</span>
-          </p>
-        </>
-      ) : (
-        <p style={{ margin: "var(--space-1) 0" }}>
-          Quest done · +{entry.embers} embers
-          {percent !== null && <span className="muted"> · {describeResult(percent, false, false)}</span>}
-        </p>
-      )}
+      <p className="hero-number" style={{ margin: "var(--space-1) 0" }}>
+        +{entry.embers}
+      </p>
+      <p>
+        Quest done. {entry.post ? "" : <>Post it on Instagram for <span className="ok">+{bonus} more</span>.</>}
+      </p>
       <div style={{ display: "flex", gap: "var(--space-1)", flexWrap: "wrap", alignItems: "center" }}>
-        {entry.beat_limit && <ShareButton entryId={entry.id} title="Beyond my limit on LIMITLINE" />}
+        {!entry.post && (
+          <Link className="button button-primary" href={`/post/${entry.id}`}>
+            Post it
+          </Link>
+        )}
         <form action={markSeen}>
           <input type="hidden" name="id" value={entry.id} />
           <button className="button" type="submit">
@@ -273,5 +289,48 @@ function ResultCard({ entry }: { entry: MyEntry }) {
         </form>
       </div>
     </section>
+  );
+}
+
+// Brand quests tab: what's live, or a note that the first brands are on the way.
+function BrandQuestList({ quests }: { quests: BrandQuest[] }) {
+  if (quests.length === 0) {
+    return (
+      <section className="brand-empty rv" aria-label="Brand quests">
+        <p className="eyebrow">Brand quests</p>
+        <p className="brand-empty-title">The first brands are joining soon.</p>
+        <p className="muted">
+          Brands will post quests here with real prizes. Do the quest, post it with the brand as a collaborator, and win their
+          gear. Until then, every LIMITLINE quest earns embers for the shop.
+        </p>
+      </section>
+    );
+  }
+  return (
+    <ul className="brand-cards">
+      {quests.map((b) => {
+        const quest = QUESTS[b.quest_id];
+        const Icon = SPORT_ICONS[quest.sport];
+        const ends = new Date(b.ends_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+        return (
+          <li key={b.id} className="rv">
+            <Link href={`/quests/brand/${b.id}`} className="tilt" data-tilt="4">
+              <span className="brand-top">
+                <span className="eyebrow">{b.brand} presents</span>
+                <span className="muted small">ends {ends}</span>
+              </span>
+              <span className="brand-title">{b.title}</span>
+              <span className="brand-meta">
+                <span className={`sport-badge ${quest.sport} small`}>
+                  <Icon size={18} />
+                </span>
+                <span className="muted small">{quest.label}</span>
+                {b.prize && <span className="brand-prize">Prize: {b.prize}</span>}
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

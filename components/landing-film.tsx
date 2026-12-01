@@ -106,7 +106,7 @@ export function LandingFilm({ children }: { children: React.ReactNode }) {
             </div>
             <div className="wordmark">LIMITLINE</div>
             <p className="muted" style={{ margin: 0 }}>
-              Cross your limit. Get rewarded.
+              Train. Post. Get rewarded.
             </p>
           </div>
           {children}

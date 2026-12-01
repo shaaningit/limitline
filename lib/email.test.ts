@@ -2,18 +2,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { correctionEmail, resultEmail, sendEmail } from "./email";
 
 describe("resultEmail", () => {
-  it("leads with the limit-beating result and double embers", () => {
+  it("says the quest is done and that posting it doubles the embers", () => {
     const m = resultEmail("a@example.com", {
       questId: "run5k",
       status: "verified",
       value: 1558,
       percent: 3.3,
       beatLimit: true,
-      embers: 20,
+      embers: 10,
       rejectReason: null,
     });
-    expect(m.subject).toBe("You beat your Run 5 km limit: +3.3%");
-    expect(m.text).toContain("You beat your Run 5 km limit: 25:58, +3.3%, double embers.");
+    expect(m.subject).toBe("Quest done: Run 5 km");
+    expect(m.text).toContain("Quest done: Run 5 km in 25:58. +10 embers.");
+    expect(m.text).toContain("your embers double (20 in total)");
   });
 
   it("sends a short note for a completed quest", () => {

@@ -282,6 +282,17 @@ Asked for by the founder after seeing the first build. These override the earlie
 - **Nov 4, premium pass:** the chunky Duolingo-style buttons read as childish, so buttons, cards and type were redone (DESIGN.md "Feel"): slim volt and glass buttons, hairlines, Archivo + Manrope. New "break-out" logo. A more cinematic opening screen with a reflection under the evolution graphic and a headline.
 - **Later (in TODOS.md):** brand quests and content challenges; a softer volt.
 
+## Founder changes (2026-11-30, binding): "Train. Post. Get rewarded."
+
+Asked for by the founder after the positioning discussion. These override the earlier decisions they name.
+
+- **Rewards come from quests and posts, not from beating a limit.** Every finished quest earns the same base embers. Posting it on Instagram, with LIMITLINE as a collaborator and approved by the founder, earns them again (double). Beating your own limit no longer doubles anything (replaces D12 and the minimum-history doubling rule). The limit and % are still computed, only as a cheat check for the founder.
+- **No boards.** The Run, Bike, Swim and Hike boards and the Board tab are gone (replaces D16 and the % boards); old links go to My quests. The founder's reasoning: competitiveness is already on Strava, and people come back for rewards.
+- **Two kinds of quests.** My quests has a LIMITLINE tab and a Brands tab. A brand quest is a normal quest type (same Strava check) plus the brand's brief, prize and end date; the founder lists it in admin after the brand's written yes, and the brand picks prize winners from the posts.
+- **Post it.** After a quest is checked the athlete lands on a "Post it" page (post a photo or Reel, invite LIMITLINE and the brand as collaborators, add #ad, paste the link). Posts are checked by hand in Admin → Posts because Instagram's API can't confirm tags or collaborators on personal accounts.
+- **Sprint logo** everywhere (app, icon, share card, opening film). The share card is now "Quest done" for any finished quest, made to be posted.
+- **Waitlist first.** A public `/waitlist` page (Nov 25) takes sign-ups from the Instagram bio until the app opens.
+
 ## Reviewer Concerns
 
 Disposition: CONCERNS_RECORDED

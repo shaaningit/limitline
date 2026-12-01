@@ -315,19 +315,29 @@ export function mountStory(scroller: HTMLElement, canvas: HTMLCanvasElement, opt
       }
     }
 
-    // VI You: the mark draws itself, a line and the blade breaking out of it.
+    // VI You: the Sprint mark (Nov 20) builds itself: the italic L lands, its speed slits open,
+    // and the three dashes whip in from the left.
     const you = smooth(4.35, 5, c);
     if (you > 0.01) {
-      const sc = Math.min(W, H) * 0.0062, ox = W / 2 - 23 * sc, oy = H * 0.3 - 16 * sc;
-      const lineP = smooth(4.4, 4.75, c), bladeP = smooth(4.65, 5, c);
-      ctx.save(); ctx.translate(ox, oy); ctx.scale(sc, sc); ctx.globalAlpha = you;
-      ctx.fillStyle = "rgba(244,244,240,0.42)";
-      ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(21.2 * lineP, 26); ctx.lineTo(21.2 * lineP - 1.7, 29.5); ctx.lineTo(0, 29.5); ctx.closePath(); ctx.fill();
-      if (bladeP > 0) {
-        const t = bladeP, tx = lerp(22.8, 38.8, t), ty = lerp(29.5, 1, t);
-        ctx.shadowColor = VOLT; ctx.shadowBlur = 30 * t; ctx.fillStyle = VOLT;
-        ctx.beginPath(); ctx.moveTo(22.8, 29.5); ctx.lineTo(30, 29.5); ctx.lineTo(tx + 7.2, ty); ctx.lineTo(tx, ty); ctx.closePath(); ctx.fill();
+      const size = Math.min(W, H) * 0.3, s = size / 200;
+      const bodyP = smooth(4.4, 4.75, c);
+      ctx.save(); ctx.translate(W / 2 - size / 2, H * 0.3 - size / 2); ctx.scale(s, s);
+      if (bodyP > 0) {
+        ctx.save(); ctx.translate(100, 100); const k = 0.6 + 0.4 * bodyP; ctx.scale(k, k); ctx.translate(-100, -100);
+        ctx.globalAlpha = you * bodyP; ctx.shadowColor = VOLT; ctx.shadowBlur = 30 * bodyP; ctx.fillStyle = VOLT;
+        ctx.beginPath();
+        [[78, 30], [114, 30], [90, 134], [156, 134], [148, 170], [42, 170]].forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+        ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0; ctx.fillStyle = "#0c0c0c";
+        for (const y of [58, 80, 102]) ctx.fillRect(28, y, 92, 8);
+        ctx.restore();
       }
+      [[20, 58, 22], [10, 80, 26], [4, 102, 22]].forEach(([x, y, w], i) => {
+        const d = smooth(4.65 + i * 0.05, 5, c);
+        if (d <= 0) return;
+        ctx.globalAlpha = you * d; ctx.fillStyle = VOLT;
+        ctx.beginPath(); ctx.roundRect(x - (1 - d) * 120, y, w, 8, 4); ctx.fill();
+      });
       ctx.restore();
       const halo = ctx.createRadialGradient(W / 2, H * 0.3, 0, W / 2, H * 0.3, W * 0.7);
       halo.addColorStop(0, `rgba(206,255,0,${0.1 * you})`); halo.addColorStop(1, "rgba(206,255,0,0)");

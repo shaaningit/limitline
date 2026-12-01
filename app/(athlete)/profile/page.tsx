@@ -10,7 +10,7 @@ import { PhoneLinkForm } from "./phone-link-form";
 
 const FOUNDER_EMAIL = process.env.NEXT_PUBLIC_FOUNDER_EMAIL ?? "";
 
-// Profile sheet (15A): name, board and share-card privacy, data deletion, log out.
+// Profile sheet (15A): name, share-card privacy, Strava, phone login, data deletion, log out.
 export default async function ProfilePage({ searchParams }: PageProps<"/profile">) {
   const session = await requireAthlete();
   const { profile, phone } = session;
@@ -27,18 +27,6 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profile"
       {saved === "1" && <p role="status">Saved.</p>}
       <form action={saveSettings}>
         <ul className="rows">
-          <li>
-            <label htmlFor="show_on_boards" style={{ margin: 0, flex: 1 }}>
-              Show me on boards
-            </label>
-            <input
-              id="show_on_boards"
-              name="show_on_boards"
-              type="checkbox"
-              defaultChecked={profile.show_on_boards}
-              style={{ width: 24, minHeight: 24 }}
-            />
-          </li>
           <li>
             <label htmlFor="show_name_on_share" style={{ margin: 0, flex: 1 }}>
               Show my name on share cards

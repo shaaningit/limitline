@@ -1,14 +1,25 @@
 import "server-only";
 import { connection } from "next/server";
-import { activeDaysThisWeek, buildBoard, limitBefore, weekdayIndex, weekStart, weeklyStreak, type Seed, type VerifiedEntry } from "@/lib/rules";
-import { EMBERS, PILOT_TIME_ZONE, QUEST_IDS, type QuestId, type RejectReason, type Sport } from "@/lib/rules/config";
+import { activeDaysThisWeek, weekdayIndex, weeklyStreak } from "@/lib/rules";
+import { PILOT_TIME_ZONE, type QuestId, type RejectReason } from "@/lib/rules/config";
+import type { PostRejectReason } from "@/lib/posts";
 import type { requireAthlete } from "./session";
 
 type Session = Awaited<ReturnType<typeof requireAthlete>>;
 
+export interface MyPost {
+  id: string;
+  entry_id: string;
+  url: string;
+  status: "waiting" | "approved" | "rejected";
+  reject_reason: PostRejectReason | null;
+  embers: number | null;
+}
+
 export interface MyEntry {
   id: string;
   quest_id: QuestId;
+  brand_quest_id: string | null;
   link: string;
   status: "waiting" | "verified" | "rejected";
   reject_reason: RejectReason | null;
@@ -19,94 +30,86 @@ export interface MyEntry {
   embers: number | null;
   submitted_at: string;
   seen_at: string | null;
+  post: MyPost | null;
 }
 
-export interface QuestLimit {
-  questId: QuestId;
-  limit: number | null;
-  effortCount: number;
+export interface BrandQuest {
+  id: string;
+  brand: string;
+  brand_instagram: string | null;
+  title: string;
+  quest_id: QuestId;
+  brief: string;
+  prize: string | null;
+  ends_at: string;
 }
 
 export async function getMyQuests(session: Session) {
   const { supabase, userId } = session;
-  const [entriesRes, seedsRes, balanceRes] = await Promise.all([
+  const [entriesRes, postsRes, balanceRes] = await Promise.all([
     supabase.from("entries").select("*").eq("athlete_id", userId).order("submitted_at", { ascending: false }),
-    supabase.from("seed_limits").select("quest_id, value, effort_count").eq("athlete_id", userId),
+    supabase.from("posts").select("id, entry_id, url, status, reject_reason, embers").eq("athlete_id", userId),
     supabase.rpc("embers_balance", { p_athlete: userId }),
   ]);
-  if (entriesRes.error || seedsRes.error || balanceRes.error) throw new Error("Couldn't load your quests");
+  if (entriesRes.error || postsRes.error || balanceRes.error) throw new Error("Couldn't load your quests");
 
-  const entries = (entriesRes.data ?? []) as MyEntry[];
-  const seeds: Seed[] = (seedsRes.data ?? []).map((s) => ({
-    questId: s.quest_id as QuestId,
-    value: Number(s.value),
-    effortCount: s.effort_count,
-  }));
-  const verified: VerifiedEntry[] = entries
-    .filter((e) => e.status === "verified")
-    .map((e) => ({ id: e.id, questId: e.quest_id, value: Number(e.value), activityAt: new Date(e.activity_at!) }));
-
-  // Current limit per quest = the limit as it stands after every verified activity.
-  const farFuture = new Date(8.64e15);
-  const limits: QuestLimit[] = QUEST_IDS.map((questId) => {
-    const state = limitBefore(questId, seeds.find((s) => s.questId === questId), verified, farFuture);
-    return { questId, limit: state.limit, effortCount: state.effortCount };
-  });
+  const posts = new Map(((postsRes.data ?? []) as MyPost[]).map((p) => [p.entry_id, p]));
+  const entries = ((entriesRes.data ?? []) as Omit<MyEntry, "post">[]).map((e) => ({ ...e, post: posts.get(e.id) ?? null }));
+  const verifiedDates = entries.filter((e) => e.status === "verified" && e.activity_at).map((e) => new Date(e.activity_at!));
 
   await connection(); // "this week" for the streak depends on when the request happens
   const now = new Date();
-  const streak = weeklyStreak(verified.map((e) => e.activityAt), now, PILOT_TIME_ZONE);
-  const week = { activeDays: activeDaysThisWeek(verified.map((e) => e.activityAt), now, PILOT_TIME_ZONE), today: weekdayIndex(now, PILOT_TIME_ZONE) };
+  const streak = weeklyStreak(verifiedDates, now, PILOT_TIME_ZONE);
+  const week = { activeDays: activeDaysThisWeek(verifiedDates, now, PILOT_TIME_ZONE), today: weekdayIndex(now, PILOT_TIME_ZONE) };
 
   return {
     entries,
-    limits,
     streak,
     week,
     balance: Number(balanceRes.data ?? 0),
     unseen: entries.filter((e) => e.status === "verified" && !e.seen_at),
-    minEfforts: EMBERS.minEffortsToDouble,
   };
 }
 
-// "This week" depends on when the request happens, so it must never be prerendered.
-export async function currentWeek(): Promise<string> {
-  await connection();
-  return weekStart(new Date(), PILOT_TIME_ZONE);
+// Brand quests that are still open, soonest ending first. RLS lets any member read them.
+export async function getBrandQuests(session: Session): Promise<BrandQuest[]> {
+  await connection(); // "still open" depends on now
+  const { data, error } = await session.supabase
+    .from("brand_quests")
+    .select("id, brand, brand_instagram, title, quest_id, brief, prize, ends_at")
+    .eq("active", true)
+    .gt("ends_at", new Date().toISOString())
+    .order("ends_at");
+  if (error) throw new Error("Couldn't load brand quests");
+  return (data ?? []) as BrandQuest[];
 }
 
-// Board rows come from the members-only board_entries function (no raw values);
-// ranking happens here with the same rules engine as everything else.
-export async function getBoard(session: Session, sport: Sport, week: string) {
-  const { data, error } = await session.supabase.rpc("board_entries", {
-    p_week_start: week,
-    p_time_zone: PILOT_TIME_ZONE,
-  });
-  if (error) throw new Error("Couldn't load the board");
-  const rows = (data ?? []) as {
-    athlete_id: string;
-    display_name: string;
-    quest_id: QuestId;
-    percent: number | null;
-    beat_limit: boolean;
-    activity_at: string;
-    is_me: boolean;
-  }[];
-  const board = buildBoard(
-    rows.map((r) => ({
-      athleteId: r.athlete_id,
-      displayName: r.display_name,
-      questId: r.quest_id,
-      percent: r.percent === null ? null : Number(r.percent),
-      beatLimit: r.beat_limit,
-      activityAt: new Date(r.activity_at),
-      showOnBoards: true, // board_entries already leaves hidden athletes out
-    })),
-    sport,
-    week,
-    PILOT_TIME_ZONE,
-  );
-  return { ...board, rows: board.rows.map((row) => ({ ...row, isMe: row.athleteId === session.userId })) };
+// One brand quest, open or not; `open` says whether entries are still accepted.
+export async function getBrandQuest(session: Session, id: string): Promise<(BrandQuest & { open: boolean }) | null> {
+  if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+  const { data } = await session.supabase
+    .from("brand_quests")
+    .select("id, brand, brand_instagram, title, quest_id, brief, prize, ends_at, active")
+    .eq("id", id)
+    .maybeSingle();
+  if (!data) return null;
+  await connection(); // "still open" depends on now
+  const { active, ...bq } = data as BrandQuest & { active: boolean };
+  return { ...bq, open: active && new Date(bq.ends_at).getTime() > Date.now() };
+}
+
+// One of the athlete's own entries with its post and brand quest, for the "Post it" page.
+export async function getMyEntry(session: Session, id: string) {
+  if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+  const { supabase, userId } = session;
+  const { data } = await supabase.from("entries").select("*").eq("id", id).eq("athlete_id", userId).maybeSingle();
+  if (!data) return null;
+  const entry = data as Omit<MyEntry, "post">;
+  const [{ data: post }, brand] = await Promise.all([
+    supabase.from("posts").select("id, entry_id, url, status, reject_reason, embers").eq("entry_id", id).maybeSingle(),
+    entry.brand_quest_id ? getBrandQuest(session, entry.brand_quest_id) : Promise.resolve(null),
+  ]);
+  return { entry: { ...entry, post: (post as MyPost | null) ?? null } as MyEntry, brand };
 }
 
 export interface ShopItem {

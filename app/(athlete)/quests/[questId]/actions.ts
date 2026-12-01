@@ -13,9 +13,15 @@ export interface LinkState {
   link: string; // keep what they typed on errors (4A)
 }
 
-// The quest comes from the quest page the athlete opened (quest first, then link).
-// With Strava connected, the activity is checked right away; otherwise it waits for the founder.
-export async function submitLink(questId: QuestId, _prev: LinkState, formData: FormData): Promise<LinkState> {
+// The quest comes from the quest page the athlete opened (quest first, then link), and the
+// brand quest too when it was a brand's page. With Strava connected, the activity is checked
+// right away; otherwise it waits for the founder.
+export async function submitLink(
+  questId: QuestId,
+  brandQuestId: string | null,
+  _prev: LinkState,
+  formData: FormData,
+): Promise<LinkState> {
   const { supabase, userId } = await requireAthlete();
   const link = String(formData.get("link") ?? "").trim();
   if (!QUEST_IDS.includes(questId)) return { message: "That quest doesn't exist", link };
@@ -31,7 +37,7 @@ export async function submitLink(questId: QuestId, _prev: LinkState, formData: F
 
   const { data: inserted, error } = await supabase
     .from("entries")
-    .insert({ athlete_id: userId, quest_id: questId, link: storedLink, strava_activity_id: stravaId })
+    .insert({ athlete_id: userId, quest_id: questId, link: storedLink, strava_activity_id: stravaId, brand_quest_id: brandQuestId })
     .select("id")
     .single();
 
@@ -46,6 +52,8 @@ export async function submitLink(questId: QuestId, _prev: LinkState, formData: F
     const when = mine ? ` on ${new Date(mine.submitted_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "";
     return { message: `Already submitted${when}`, link };
   }
+  // The database only accepts brand quests that are still open (row-level security).
+  if (error?.code === "42501" && brandQuestId) return { message: "This brand quest has ended", link };
   if (error || !inserted) return { message: "Couldn't save, try again", link };
 
   // The entry is saved either way; a failed check just leaves it for the founder.
@@ -55,6 +63,8 @@ export async function submitLink(questId: QuestId, _prev: LinkState, formData: F
   } catch {
     outcome = { status: "founder", note: "" };
   }
+  // Checked and done: straight to the next step, posting it for double embers.
+  if (outcome.status === "verified") redirect(`/post/${inserted.id}?done=1`);
   const params = new URLSearchParams({ submitted: outcome.status });
   if (outcome.status === "rejected") params.set("reason", outcome.reason);
   redirect(`/quests?${params}`);

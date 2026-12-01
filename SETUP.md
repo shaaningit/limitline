@@ -13,6 +13,8 @@ You'll end with: a Supabase project (the database and logins), a verified email 
    3. `20261031000200_profile_email.sql`
    4. `20261101000000_strava.sql`
    5. `20261103000000_more_quests.sql`
+   6. `20261125000000_waitlist.sql`
+   7. `20261130000000_posts_and_brand_quests.sql` (posts that double embers, and brand quests)
 
    Never run anything from `supabase/tests/`. Those files are only for local tests.
 3. **Copy the keys.** In **Project Settings → API**, note the **Project URL** and the **publishable key**. You'll paste them into Vercel in step 3. If you'll use automatic Strava checking (below), also copy the **secret key** (`sb_secret_...`). It's secret: paste it only into Vercel, never into the app's code or a chat.
@@ -104,6 +106,23 @@ athlete or brand, leave their email (Instagram and sport optional), and see thei
    `/waitlist?ref=reel05` (letters, numbers, - and _). It's saved with each sign-up.
 4. **See who joined:** Supabase dashboard, Table editor, `waitlist`. Sort by `seq` for the order
    people joined, or export it as CSV.
+
+## Posts and brand quests (Nov 30)
+
+The app is now "do a quest, post it, get rewarded":
+
+- **Posts.** After a quest is checked, the athlete gets a "Post it" page: post a photo or Reel with
+  your Instagram account as a collaborator, add #ad, paste the link. In **Admin → Posts**, open
+  each post, check it's public, theirs, shows the quest and has the Collab, accept the Collab
+  invite on Instagram, then **Approve** (the quest's embers again) or **Reject** with a reason.
+- **Your Instagram handle.** Set `NEXT_PUBLIC_INSTAGRAM_HANDLE` in Vercel to your account name
+  without the @ (it defaults to `limitline`). The app tells athletes to invite that account.
+- **Brand quests.** Only after a brand agrees in writing: **Admin → Brand quests**, fill in the
+  brand, its Instagram (for the Collab), the title, which activity counts, what to post, the prize
+  and the last day. It appears on the Brands tab straight away. **Close** hides it. The brand picks
+  prize winners from the posts; record and hand those over yourself for now.
+- **Embers** are set in `lib/rules/config.ts` (`EMBERS.base` per finished quest, doubled by an
+  approved post). The amount is still a placeholder.
 
 ## Running it on your own computer (optional)
 

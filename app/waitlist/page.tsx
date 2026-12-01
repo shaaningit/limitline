@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SprintLogo } from "@/components/logo";
+import { Logo } from "@/components/logo";
 import { WaitlistForm } from "./waitlist-form";
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export default async function WaitlistPage({ searchParams }: PageProps<"/waitlis
     <main className="waitlist">
       <div className="waitlist-glow" aria-hidden="true" />
       <header className="waitlist-head">
-        <SprintLogo size={26} />
+        <Logo size={26} />
       </header>
       <section className="waitlist-hero">
         <p className="waitlist-kicker">Coming soon</p>

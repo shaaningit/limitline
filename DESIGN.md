@@ -8,7 +8,7 @@ Athletes open LIMITLINE right after a run, ride or swim, on a phone held in one 
 
 ## Logo
 
-**Break-out** (Nov 4): a flat grey line, and a volt blade breaking up out of it, so crossing the line is what lights you up. It sits beside the wordmark LIMITLINE, set in Archivo Expanded (125% width) ExtraBold with 0.04em tracking, in off-white. The mark lives in `components/logo.tsx` and `app/icon.svg` (the app icon: the mark on matte black). If a final logo file arrives, swap it in those two places.
+**Sprint** (Nov 20, the founder's pick; replaced the Nov 4 break-out mark on Nov 30): an italic volt L with three speed slits cut through its stem and three dashes trailing behind it. It sits beside the wordmark LIMITLINE, set in Archivo Expanded (125% width) ExtraBold with 0.04em tracking, in off-white. The mark lives in `components/logo.tsx` (`SprintMark`), `app/icon.svg`, the share card (`app/api/share-card`) and the end of the opening film (`lib/intro/story.ts`). The source file is `marketing/brand/limitline-sprint-mark.svg`.
 
 ## Color
 
@@ -35,9 +35,9 @@ Premium sports product, not a kids' game; it keeps the game mechanics (streak, e
 - **Surfaces:** hairline borders (8% white), a faint top-to-bottom gradient on cards, no drop shadows. The sport tile is a tinted volt square with a volt hairline, not a solid volt circle.
 - **Stats:** streak flame and embers as glass pills. Progress is a 4px volt line with a faint glow.
 - **Bottom bar:** glass, icons only, the active tab marked by a small volt dot. Profile is the athlete's photo or a silhouette.
-- **Board:** rank tiles; top 3 tinted volt.
-- **Opening screen:** the six-chapter film below; its last chapter is the way in: the wordmark, "Cross your limit. Get rewarded.", Google first, then Phone and Email side by side.
-- **The opening film (Nov 5, replaces the single march graphic):** a six-chapter story you scroll through, scrubbed by scroll with a little inertia and snapping per chapter (`lib/intro/story.ts`, `components/landing-film.tsx`): I Fire (a campfire, two ancestors, embers rising and turning volt), II Rise (the march from all fours to upright), III Endurance (a runner with a motion trail), IV Stillness (layered mountains rise, a lone figure on the summit against the sunrise, "What stands in the way becomes the way." Marcus Aurelius, Meditations), V The line (the athlete breaks the limit line in a burst of sparks), VI You (the mark draws itself; the way in). Chapter text fades, slides and un-blurs with the scene; dots on the right show the chapter; Skip jumps to the end.
+- **Quests:** LIMITLINE and Brands tabs (a volt pill marks the open one); brand quest cards carry a soft volt glow and the prize as a pill. "Post it" chips on finished quests: volt to post, outlined while in review, tinted once posted.
+- **Opening screen:** the six-chapter film below; its last chapter is the way in: the wordmark, "Train. Post. Get rewarded.", Google first, then Phone and Email side by side.
+- **The opening film (Nov 5, replaces the single march graphic):** a six-chapter story you scroll through, scrubbed by scroll with a little inertia and snapping per chapter (`lib/intro/story.ts`, `components/landing-film.tsx`): I Fire (a campfire, two ancestors, embers rising and turning volt), II Rise (the march from all fours to upright), III Endurance (a runner with a motion trail), IV Stillness (layered mountains rise, a lone figure on the summit against the sunrise, "What stands in the way becomes the way." Marcus Aurelius, Meditations), V The line (the athlete breaks the limit line in a burst of sparks), VI You (the Sprint mark builds itself; the way in). Chapter text fades, slides and un-blurs with the scene; dots on the right show the chapter; Skip jumps to the end.
 - **Depth and motion in the app (Nov 5):** a drifting ambient light behind everything that moves slower than the content (parallax); big page titles that shrink away as the header turns to glass; cards that spring into place as they scroll into view (staggered); cards that tilt in 3D toward your finger with a light sheen; a rubber-band stretch when you pull past the top; a tab indicator that springs between tabs; the "This week" card (streak, embers, the days you showed up). `components/motion.tsx` applies it through classes (`.rv`, `.tilt`, `.ltitle`), so pages opt in without code. All of it is off under reduced motion.
 - **One celebration:** a new +% result scales in (0.5 s). Off under reduced motion.
 
@@ -70,7 +70,7 @@ Premium sports product, not a kids' game; it keeps the game mechanics (streak, e
 
 ## Layout and accessibility (12A, 13A)
 
-- Athlete screens are phone-first from 360px wide: one column with the icon-only bottom bar (left to right: Quests, Board, Shop, Profile photo). Wider screens stay centered, capped at 480px.
+- Athlete screens are phone-first from 360px wide: one column with the icon-only bottom bar (left to right: Quests, Shop, Profile photo; the Board tab was removed on Nov 30). Wider screens stay centered, capped at 480px.
 - Admin is laptop-first: queue on the left, entry form on the right. Below 768px it becomes one column.
 - Tap targets are at least 44×44px.
 - Every field has a visible label above it. Placeholder text is never the only label.

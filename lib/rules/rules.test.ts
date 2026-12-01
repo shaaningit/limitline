@@ -128,14 +128,13 @@ describe("limitBefore", () => {
 describe("evaluate: embers and the double-check", () => {
   const seed: Seed = { questId: "run5k", value: 1612, effortCount: 4 };
 
-  it("beat limit with 4+ efforts earns double, and the first pilot result needs a confirm click", () => {
+  it("beating the limit earns the same base embers, and the first pilot result needs a confirm click", () => {
     const e = entry("1", "run5k", 1558, "2026-11-17T07:00:00Z");
     expect(evaluate(e, seed, [e])).toEqual({
       limitBefore: 1612,
       percent: 3.3,
       beatLimit: true,
-      doublingUnlocked: true,
-      embers: EMBERS.base * EMBERS.beatMultiplier,
+      embers: EMBERS.base,
       needsConfirm: true,
     });
   });
@@ -149,12 +148,11 @@ describe("evaluate: embers and the double-check", () => {
     expect(result.needsConfirm).toBe(false);
   });
 
-  it("beating the limit before 4 efforts earns base only", () => {
+  it("a small history changes nothing: every finished quest earns base", () => {
     const smallSeed: Seed = { questId: "run5k", value: 1612, effortCount: 2 };
     const e = entry("1", "run5k", 1558, "2026-11-17T07:00:00Z");
     const result = evaluate(e, smallSeed, [e]);
     expect(result.beatLimit).toBe(true);
-    expect(result.doublingUnlocked).toBe(false);
     expect(result.embers).toBe(EMBERS.base);
   });
 
@@ -252,8 +250,7 @@ describe("embersExplainer (8A)", () => {
   it("reads its numbers from config", () => {
     const lines = embersExplainer();
     expect(lines[0]).toContain(String(EMBERS.base));
-    expect(lines[1]).toContain(String(EMBERS.base * EMBERS.beatMultiplier));
-    expect(lines[2]).toContain(String(EMBERS.minEffortsToDouble));
+    expect(lines[1]).toContain(String(EMBERS.base * EMBERS.postMultiplier));
   });
 });
 
