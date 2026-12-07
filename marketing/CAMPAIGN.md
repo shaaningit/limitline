@@ -70,19 +70,71 @@ All athlete reels end on "Beat your limit. Get rewarded."
 - **Heart fact** (reel 01): "up to 20 litres a minute" is the peak figure usually quoted for
   well-trained athletes. Keep the "up to".
 
-## Posting order (launch week)
+## Posting order (updated Dec 7)
 
-| Day | Reel | Why |
+The product changed on Nov 30: no leaderboards, no "beat your limit". Only reels **09** and **08**
+say the current promise ("Train. Post. Get rewarded."). Reels 01, 02, 03, 05, 06 and 07 sell the old
+idea; don't post them unless they're re-cut. Reel 04 (for brands) is still fine for LinkedIn and emails.
+
+| When | Reel | Why |
 | --- | --- | --- |
-| Launch day | 05 Get sponsored | The strongest hook. Pin it to the profile |
-| Day 2 | 06 Pays you back | Feels like a real user, so it doesn't read as an ad |
-| Day 3 | 07 How to get gear | Answers "how does it work?" in 12 seconds |
-| Day 5 | 02 Beginner beats a pro | Shows the fair board |
-| Day 7 | Boost the winner | Put money behind whichever led on link clicks |
-| Later | 01, 03 | Extra hooks to test once the first wave is measured |
+| Day before launch | 08 Badge vs gear | So the profile isn't empty when the first visitors land |
+| Launch day | 09 Pays you back (voiced) | The main ad. Pin it to the top of the profile |
+| Day 3 | 09 again as a Trial reel with a new hook, or a re-cut of 07 | Test a second hook on non-followers |
+| Day 7 | Boost the winner | Put money behind whichever brought the most waitlist sign-ups |
 | Any time | 04 For brands | LinkedIn, and attached to every brand email |
 
-Post as a Reel/TikTok, not a feed video, and use each reel's `cover.jpg` as the thumbnail.
+Post as a Reel, not a feed video. Use `instagram/reel-09-cover.jpg` as 09's cover and each other reel's `cover.jpg`.
+
+## Launch kit: reel 09
+
+### Must be true before you post (don't skip)
+- [ ] **The voice is in the video.** The version in `reels/09-pays-you-back-voice/` is music-only until `voice.mp3` is added and re-exported.
+- [ ] **The waitlist is live and tested**: open the link on your phone, sign up, see "You're #N".
+- [ ] **Bio link** is `https://YOUR-DOMAIN/waitlist?ref=reel09`, so you can count this reel's sign-ups.
+- [ ] **Profile is set up**: picture, name, bio (`instagram/PROFILE.md`), and reel 08 posted the day before.
+- [ ] **Your 10 athletes know it's coming** (message them the day before; see "First hour" below).
+
+### Caption (the first line is all most people see, so it's the hook)
+> Your 5 a.m. swim deserves more than kudos. 🏊🚴🏃
+>
+> LIMITLINE turns training into real gear. Do a quest, Strava checks it. Post it with us and your reward doubles. Brand quests with real prizes are coming.
+>
+> First athletes get in soon. Join the waitlist: link in bio 👆
+>
+> #triathlon #triathlete #triathlontraining #swimbikerun #brickrun
+
+Keep it to 3 to 5 hashtags; Instagram now ranks by what the video is about, not hashtag count.
+
+### Settings when posting
+- **Cover**: `instagram/reel-09-cover.jpg` (check it in the grid preview; the text should sit in the middle).
+- **Audio name**: rename "Original audio" to **LIMITLINE · Pays you back**, so it's findable if others reuse it.
+- **Collaborator**: invite 1 or 2 of your named athletes as collaborators on the reel. It then shows on their profiles too. That's LIMITLINE's own mechanic, used on day one.
+- **Topics/location**: add "Triathlon" as a topic if offered, and your city if your first athletes are local.
+- **Captions**: the words are burned into the video, so leave auto-captions off (two sets of captions look messy).
+
+### When to post
+Tuesday to Thursday, **6 to 7 a.m. or 7 to 9 p.m. your time**. That's when triathletes are on their phones (before training or after).
+Be free for the hour after you post.
+
+### The first hour (this decides how far Instagram pushes it)
+1. **Post a comment yourself** and pin it: "Which would you get paid for first: swim, bike or run? 👇"
+2. **Share it to your Story with a link sticker** to the waitlist (`?ref=story09`). A Story link is one tap; the bio link is two.
+3. **Message your 10 athletes** the link: ask each to watch it to the end, comment their answer, and share it to their Story.
+4. **Reply to every comment** in the first hour, with a question back where you can.
+5. Don't delete and repost if it starts slowly; that resets everything.
+
+### After 48 hours, check
+- **3-second hold** (Insights → Reel): above ~60% means the "5 a.m. swims" hook works. Below, re-cut the first 2 seconds.
+- **Watched to the end**: if most drop before 9 s ("That's it"), the kudos part is too slow; trim it.
+- **Sign-ups**: Supabase → Table Editor → waitlist, filter `ref` = `reel09` / `story09`. This is the number that matters.
+- **Shares and saves**: sends to training partners mean the message lands.
+
+### Honest-claim check (already true in the video)
+- Shows #ad and "Sponsored" on the example post, as athletes will have to.
+- Brand quest cards are generic ("Climb 1000 m"), with no real brand names.
+- "Brands drop quests with real prizes" is a promise to keep: have at least one brand quest (even a free pilot) ready by the time the first athletes get in.
+- "Strava checks it": read Strava's brand guidelines before you run *paid* ads with this wording.
 
 ## Captions to paste
 
