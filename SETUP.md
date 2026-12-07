@@ -4,10 +4,24 @@ The app is built. These steps connect it to the services it runs on. Do them in 
 
 You'll end with: a Supabase project (the database and logins), a verified email domain in Resend (login and result emails), and the app on Vercel at your domain.
 
+## Fastest: only the waitlist live (~15 min)
+
+Do this first if you just need a working sign-up link for the Instagram bio.
+
+1. **Supabase:** sign up at [supabase.com](https://supabase.com) and create a project (any name, closest region, save the password).
+   Open **SQL Editor → New query**, paste all of `supabase/setup-all.sql`, press **Run**. It should say "Success. No rows returned".
+   Then **Project Settings → API**: copy the **Project URL** and the **publishable key** (`sb_publishable_...`).
+2. **Vercel:** sign up at [vercel.com](https://vercel.com) with GitHub, **Add New → Project**, import `limitline`.
+   Under **Environment Variables** add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` with those two values. Click **Deploy**.
+3. **Your link:** `https://<your-project>.vercel.app/waitlist?ref=ig`. Put it in the bio. Sign up once yourself to test it: you should see "You're #1".
+4. **See who joined:** Supabase → **Table Editor → waitlist** (email, sport, Instagram, which link they came from, when).
+
+Everything else below (logins, Strava, emails, your domain) can come later; the waitlist keeps working while you do it.
+
 ## 1. Supabase: database and logins (~10 min)
 
 1. Sign up at [supabase.com](https://supabase.com) and create a project. Pick the region closest to your athletes. Save the database password somewhere safe.
-2. **Create the tables.** Open **SQL Editor**, then paste and run each file in `supabase/migrations/`, oldest first:
+2. **Create the tables.** Open **SQL Editor → New query**, paste all of `supabase/setup-all.sql`, and press **Run** (once). That one file holds every migration below, in order. If you prefer, paste and run each file in `supabase/migrations/` instead, oldest first:
    1. `20261031000000_init.sql`
    2. `20261031000100_founder_save.sql`
    3. `20261031000200_profile_email.sql`
