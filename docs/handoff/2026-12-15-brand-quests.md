@@ -105,3 +105,21 @@ In both, the athlete posts the result on Instagram. The posts are the marketing.
 - Don't remove the Strava flow. Activity quests still use it.
 - Don't invent real brand names, prices or ember values in the UI. Use the existing placeholders.
 - Don't add brand logins, payments or new third-party services without asking.
+
+---
+
+## 7. Founder answers (15 Dec)
+
+1. **"Create" means posting content.** Athletes never make quests for others.
+2. **Brands pay from the first quest**, a very small fee at first. Nothing free. Until the amount is set, `/brands` says "Pricing shared after review".
+3. **Embers on brand quests:** the same as LIMITLINE quests (base, doubled for an approved post). The brand chooses the main prize for the winners.
+4. **Winners:** the brand picks, guided by views. The app should be creator-first: views are what pay.
+5. **Content rights: yes.** Taking part means the brand and LIMITLINE may reuse the post in their own ads, crediting the athlete. Athletes agree to this when they tap "I'm in".
+6. **Safety tick: later.** Templates keep a short safety note as plain text; no consent tick yet.
+
+**Brand side (recommended, not yet confirmed):** one app. Brands use the public `/brands` page and send a launch request;
+nothing goes live until the founder approves it, which is the verification. The founder collects the fee by hand (UPI or
+invoice) before approving. Brand accounts and online payment stay in "Later".
+
+**Still open:** the launch fee amount; whether the new taglines replace "Train. Post. Get rewarded."; whether the
+waitlist is actually live.
