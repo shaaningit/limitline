@@ -163,7 +163,74 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
 
 .toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--ground); font-weight: 700; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; max-width: calc(100% - 32px); }
 .toast.show { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .done { animation: none; } .quest { transition: none; } }
+/* For brands (Dec 15): templates and the request form */
+.hero-b h1 { font-size: 40px; line-height: 1; margin-top: 8px; }
+.hero-b h1 span { color: var(--volt); }
+.tpl { display: grid; gap: 4px; padding: 16px; border-radius: 18px; border: 1px solid var(--line); background: linear-gradient(180deg, #161616, #111); }
+.tpl.on { border-color: var(--volt-line); background: radial-gradient(120% 120% at 100% 0%, rgb(206 255 0 / 0.08), transparent 55%), #131313; }
+.tpl b { font-size: 18px; }
+.tpl .proof { color: var(--volt); font-size: 13px; }
+.tpl .pick { justify-self: start; margin-top: 6px; background: none; border: 0; padding: 6px 0; color: var(--volt); font-weight: 800; cursor: pointer; }
+fieldset.box { margin: 0 0 14px; padding: 10px 14px 2px; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+fieldset.box legend { padding: 0 6px; font-weight: 700; font-size: 14px; }
+.opt { color: var(--ink-muted); font-weight: 500; }
+.brand-cta { width: 100%; margin-top: 12px; padding: 16px; border-radius: 18px; border: 1px dashed var(--volt-line); background: none; color: var(--ink-soft); text-align: left; cursor: pointer; }
+.brand-cta b { color: var(--volt); }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; border: 1px solid var(--line-strong); color: var(--ink-soft); }
+.pill.live { color: var(--on-volt); background: var(--volt); border-color: var(--volt); }
+.pill.bad { color: var(--danger); border-color: rgb(255 122 122 / 0.4); }
+
+/* ---------- Touch feel (Dec 15, the same as the real app: components/tap.tsx) ----------
+   Anything tappable sinks while pressed and springs back past its size on release; a volt ring
+   opens where the finger lands. `scale`, so it stacks with other transforms. */
+:root {
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.104 28%, 1.067 33.2%, 1.009 41.1%, 0.993 44.3%, 0.986 48.5%, 0.991 56.1%, 1.002 66.4%, 1.001 85%, 1);
+  --glide: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --press: 0.96;
+}
+.btn { --press: 0.94; }
+.quest, .brand, .tpl, .brand-cta { --press: 0.975; }
+.tabs button { --press: 0.82; }
+.seg button { --press: 0.92; }
+.is-pressed { animation: tap-press 0.11s cubic-bezier(0.3, 0, 0.5, 1) forwards; }
+.is-released { animation: tap-release 0.55s var(--spring); }
+@keyframes tap-press { to { scale: var(--press); } }
+@keyframes tap-release { from { scale: var(--press); } to { scale: 1; } }
+.quest:active { transform: none; }
+.tap-burst { position: fixed; z-index: 99; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 1.5px solid var(--volt); pointer-events: none; animation: tap-burst 0.55s var(--glide) forwards; }
+.tap-burst.strong { border: 2px solid #fff; box-shadow: 0 0 16px rgb(206 255 0 / 0.7); }
+@keyframes tap-burst { from { opacity: 0.8; scale: 0.3; } to { opacity: 0; scale: 4.2; } }
+.seg button, .tabs button { transition: background 0.3s var(--glide), color 0.3s ease; }
+
+/* ---------- Page transitions ----------
+   Only the page moves; the top bar and tabs stay still. Deeper pages push in from the right, back
+   slides them away, tabs slide sideways. A tapped card's title flies into the next heading ("hero"). */
+#view { view-transition-name: page; }
+.bar { view-transition-name: bar; }
+.tabs { view-transition-name: tabs; }
+::view-transition { pointer-events: none; }
+::view-transition-group(bar), ::view-transition-group(tabs) { animation: none; z-index: 100; }
+::view-transition-old(bar), ::view-transition-old(tabs) { display: none; }
+::view-transition-new(bar), ::view-transition-new(tabs) { animation: none; }
+html[data-vt]::view-transition-old(page) { animation: 0.14s ease-in both vt-out; }
+html[data-vt]::view-transition-new(page) { animation: 0.24s ease-out 0.11s both vt-fade, 0.5s var(--glide) both vt-in; }
+html[data-vt="nav-forward"] { --vt-out: -48px; --vt-in: 72px; --vt-s: 0.96; }
+html[data-vt="nav-back"] { --vt-out: 72px; --vt-in: -48px; --vt-s0: 0.96; }
+html[data-vt="tab-next"] { --vt-out: -36px; --vt-in: 36px; }
+html[data-vt="tab-prev"] { --vt-out: 36px; --vt-in: -36px; }
+@keyframes vt-out { to { opacity: 0; translate: var(--vt-out, 0) 0; scale: var(--vt-s, 1); filter: blur(2px); } }
+@keyframes vt-fade { from { opacity: 0; } }
+@keyframes vt-in { from { translate: var(--vt-in, 0) 0; scale: var(--vt-s0, 1); } }
+::view-transition-group(hero) { animation-duration: 0.5s; animation-timing-function: var(--glide); z-index: 50; }
+::view-transition-image-pair(hero) { animation: vt-hero 0.5s var(--glide); }
+@keyframes vt-hero { 35% { filter: blur(1.5px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .done { animation: none; } .quest { transition: none; }
+  .is-pressed, .is-released, .tap-burst { animation: none; }
+  ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
+}
 </style>
 
 <header class="bar"><div class="wrap">
@@ -199,6 +266,20 @@ const QUESTS = [
   { id: "hikeUp2000", sport: "hike", label: "Climb 2000 m", m: "elevation", climb: 2000 },
 ];
 const Q = Object.fromEntries(QUESTS.map((q) => [q.id, q]));
+// Ready-made quests brands pick from (the same as lib/rules/templates.ts). Post-only quests can be
+// requested and approved, but athletes see them only once post-only proof ships (Milestone 2).
+const TEMPLATES = [
+  { id: "suit42k", title: "Run a 42K in a suit", sport: "run", level: "Hard", proof: "post_only", description: "Run a full marathon, 42.2 km, dressed in a suit. Shoes are up to you.", brief: "A Reel of your 42K in a suit: the start, the hardest kilometre and the finish." },
+  { id: "sunrise10k", title: "Sunrise 10K", sport: "run", level: "Medium", proof: "activity_and_post", questId: "run10k", description: "Run 10 km and finish before 7 a.m.", brief: "Show the sunrise, the empty roads and your finish time." },
+  { id: "climb1000", title: "Climb 1000 m in a day", sport: "hike", level: "Hard", proof: "activity_and_post", questId: "hikeUp1000", description: "Hike with at least 1000 m of climbing in one go.", brief: "A Reel from the steepest part of the climb, and the view at the top." },
+  { id: "swim1500", title: "Swim 1500 m", sport: "swim", level: "Medium", proof: "activity_and_post", questId: "swim1500", description: "Swim 1500 m in a pool, nonstop or with short rests.", brief: "Show the last length and your time on the watch." },
+  { id: "ride100k", title: "Ride 100 km", sport: "bike", level: "Hard", proof: "activity_and_post", questId: "bike100k", description: "Ride 100 km outdoors in one go.", brief: "A Reel of the ride: the start, the toughest stretch and the finish." },
+  { id: "brandKit", title: "Brand kit challenge", sport: "any", level: "Easy", proof: "post_only", description: "Wear the brand's product on a long session and film it in action.", brief: "A Reel from a long session in the brand's gear: show it working, not just on the start line." },
+];
+const TPL = Object.fromEntries(TEMPLATES.map((t) => [t.id, t]));
+const WINNER_RULES = { brand_choice: "The brand picks the winners (views count most)", most_views: "The posts with the most views win" };
+const CONTENT_RIGHTS = "By taking part you agree that the brand and LIMITLINE may reuse your post in their own ads, crediting you.";
+const SPORT_NAME = { run: "Run", bike: "Ride", swim: "Swim", hike: "Hike", any: "Any sport" };
 const SPORTS = { run: "Run", bike: "Ride", swim: "Swim", hike: "Hike" };
 const POST_REASONS = {
   not_found: "We couldn't open the post. Make sure your account is public",
@@ -262,6 +343,7 @@ const S = {
   brands: {}, shop: {}, athletes: {}, names: {},
   tab: "quests", questTab: "limitline", detail: null, explain: false,
   form: {}, error: "", busy: false, stale: false,
+  myReq: {}, myReqExists: false, requests: {}, pickTpl: null, counted: null,
 };
 let db = null, user = null, myRef = null, writeChain = Promise.resolve();
 const LOCAL_KEY = "limitline-device-v1";
@@ -296,7 +378,9 @@ function totals(a) {
   const earned = entries.reduce((s, e) => s + (Number(e.embers) || BASE), 0) + approved.reduce((s, [, p]) => s + (Number(p.embers) || 0), 0);
   return { balance: earned - spent, quests: entries.length, posted: approved.length };
 }
-const liveBrands = () => Object.entries(S.brands).filter(([, b]) => b.active && Date.parse(b.endsAt) > Date.now() && Q[b.questId]).sort((x, y) => Date.parse(x[1].endsAt) - Date.parse(y[1].endsAt));
+// Live for athletes: approved, open, started, and with an activity to check (post-only waits for M2).
+const started = (b) => !b.startsAt || Date.parse(b.startsAt) <= Date.now();
+const liveBrands = () => Object.entries(S.brands).filter(([, b]) => b.active && (!b.status || b.status === "live") && Date.parse(b.endsAt) > Date.now() && Q[b.questId] && started(b)).sort((x, y) => Date.parse(x[1].endsAt) - Date.parse(y[1].endsAt));
 const shopItems = () => Object.entries(S.shop).filter(([, s]) => s.active !== false).sort((x, y) => x[1].price - y[1].price);
 function entryName(e) {
   if (e.brandId) { const b = S.brands[e.brandId]; return b ? `${b.brand} · ${b.title}` : "Brand quest · " + (Q[e.questId]?.label ?? "Quest"); }
@@ -349,6 +433,8 @@ async function boot() {
     db.collection("brandQuests").onSnapshot((s) => { S.brands = asMap(s); fresh(s); render(); }, () => {});
     db.collection("shop").onSnapshot((s) => { S.shop = asMap(s); fresh(s); render(); }, () => {});
     if (S.owner) db.collection("athletes").onSnapshot((s) => { S.athletes = asMap(s); resolveNames(); render(); }, () => {});
+    if (S.owner) db.collection("brandRequests").onSnapshot((s) => { S.requests = asMap(s); render(); }, () => {});
+    if (S.uid) db.doc("brandRequests/" + S.uid).onSnapshot((snap) => { S.myReqExists = snap.exists; S.myReq = (snap.exists && snap.data().requests) || {}; render(); }, () => {});
   }
   const canWrite = user ? await user.can("data.write") : null;
   if (db && S.uid && (canWrite !== false || S.owner)) {
@@ -392,6 +478,7 @@ function view() {
     if (S.detail.kind === "quest") return questPage(Q[S.detail.id], null);
     if (S.detail.kind === "brand") { const b = S.brands[S.detail.id]; return b ? questPage(Q[b.questId], [S.detail.id, b]) : home(); }
     if (S.detail.kind === "post") return postPage(S.detail.entryId, S.detail.fresh);
+    if (S.detail.kind === "brands") return brandsPage();
   }
   if (S.tab === "shop") return shopPage();
   if (S.tab === "profile") return profilePage();
@@ -408,17 +495,18 @@ function home() {
     list = brands.length
       ? `<ul class="list">${brands.map(([id, b]) => `<li><button class="brand" data-act="open-brand" data-id="${esc(id)}">
           <span class="brand-top"><span class="eyebrow">${esc(b.brand)} presents</span><span class="muted small">ends ${esc(day(b.endsAt))}</span></span>
-          <span class="brand-title">${esc(b.title)}</span>
-          <span class="muted small">${esc(Q[b.questId].label)} · +${BASE} embers, ×${MULT} when posted</span>
+          <span class="brand-title" data-morph="b-${esc(id)}">${esc(b.title)}</span>
+          <span class="muted small">${esc(Q[b.questId].label)}${b.city ? " · " + esc(b.city) : ""} · +${BASE} embers, ×${MULT} when posted</span>
           ${b.prize ? `<span class="prize">Prize: ${esc(b.prize)}</span>` : ""}</button></li>`).join("")}</ul>`
       : `<div class="empty"><p class="eyebrow">Brand quests</p><b>The first brands are joining soon.</b><p class="muted small">Brands will post quests here with real prizes. Do the quest, post it with the brand as a collaborator, and win their gear. Until then, every LIMITLINE quest earns embers for the shop.</p></div>`;
+    list += `<button class="brand-cta" data-act="open-brands">Are you a brand? <b>Launch a quest →</b></button>`;
   } else {
     list = Object.keys(SPORTS).map((sp) => {
       const qs = QUESTS.filter((q) => q.sport === sp);
       return `<h2>${SPORTS[sp]} <span class="count">${qs.length} quests</span></h2><ul class="list">${qs.map((q) => {
         const n = Object.values(S.me.entries).filter((e) => e.questId === q.id && !e.brandId).length;
         return `<li><button class="quest" data-act="open-quest" data-id="${q.id}"><span class="badge">${I[sp]}</span>
-          <span><span class="name">${esc(q.label)}</span><span class="meta"><span class="ok">+${BASE}</span> · ×${MULT} when posted${n ? ` · done ${n}×` : ""}</span></span>
+          <span><span class="name" data-morph="q-${q.id}">${esc(q.label)}</span><span class="meta"><span class="ok">+${BASE}</span> · ×${MULT} when posted${n ? ` · done ${n}×` : ""}</span></span>
           <span class="chev">${I.chev}</span></button></li>`;
       }).join("")}</ul>`;
     }).join("");
@@ -455,12 +543,16 @@ function chipFor(entryId) {
 function questPage(q, brand) {
   if (!q) return home();
   const [bid, b] = brand || [];
-  const open = !b || (b.active && Date.parse(b.endsAt) > Date.now());
+  const notStarted = b && !started(b);
+  const open = !b || (b.active && !notStarted && Date.parse(b.endsAt) > Date.now());
+  const tpl = b && b.templateId ? TPL[b.templateId] : null;
+  const winners = b && b.winners ? (b.winners === 1 ? " for 1 winner" : ` for ${b.winners} winners`) : "";
   return `<button class="back" data-act="back">← ${b ? "Brand quests" : "My quests"}</button>
     ${b ? `<p class="eyebrow ok" style="margin-top:14px">${esc(b.brand)} presents</p>` : ""}
-    <h1>${esc(b ? b.title : q.label)}</h1>
-    <p class="reward">${b ? esc(q.label) + " · " : ""}<span class="ok">+${BASE} embers</span> when it's logged · <span class="ok">×${MULT}</span> when you post it${b ? " · " + (open ? "ends " + esc(day(b.endsAt)) : "ended") : ""}</p>
-    ${b ? `<div class="brief"><p class="eyebrow">What ${esc(b.brand)} wants to see</p><p>${esc(b.brief)}</p>${b.prize ? `<p><b>Prize:</b> ${esc(b.prize)}. ${esc(b.brand)} picks the winners from the posts.</p>` : ""}<p class="muted small">To enter: finish the quest, then post it with @${HANDLE}${b.instagram ? " and @" + esc(b.instagram) : ""} as collaborators.</p></div>` : ""}
+    <h1 data-morph="${b ? "b-" + esc(bid) : "q-" + q.id}">${esc(b ? b.title : q.label)}</h1>
+    <p class="reward">${b ? esc(q.label) + " · " : ""}<span class="ok">+${BASE} embers</span> when it's logged · <span class="ok">×${MULT}</span> when you post it${b ? " · " + (notStarted ? "opens " + esc(day(b.startsAt)) : open ? "ends " + esc(day(b.endsAt)) : "ended") : ""}${b && b.city ? " · " + esc(b.city) : ""}</p>
+    ${tpl ? `<p class="muted">${esc(tpl.description)}</p>` : ""}
+    ${b ? `<div class="brief"><p class="eyebrow">What ${esc(b.brand)} wants to see</p><p>${esc(b.brief)}</p>${b.prize ? `<p><b>Prize:</b> ${esc(b.prize)}${winners}. ${b.winnerRule && WINNER_RULES[b.winnerRule] ? esc(WINNER_RULES[b.winnerRule]) + "." : esc(b.brand) + " picks the winners from the posts."}</p>` : ""}${b.couponOffer ? `<p><b>Everyone whose post is approved</b> gets a ${esc(b.brand)} coupon: ${esc(b.couponOffer)}.</p>` : ""}<p class="muted small">To enter: finish the quest, then post it with @${HANDLE}${b.instagram ? " and @" + esc(b.instagram) : ""} as collaborators.</p>${b.templateId ? `<p class="muted small">${esc(CONTENT_RIGHTS)}</p>` : ""}</div>` : ""}
     <h2>What counts</h2>
     <ul class="rules">${questRules(q).map((r) => `<li>${esc(r)}</li>`).join("")}<li>Recorded after you signed up, with a watch or phone (not typed in).</li></ul>
     ${open ? `<form data-form="log" data-quest="${q.id}" data-brand="${esc(bid || "")}" style="margin-top:20px">
@@ -471,7 +563,7 @@ function questPage(q, brand) {
       <button class="btn primary block" type="submit">Log it</button>
     </form>
     <p class="note" style="margin-top:14px">In this preview your link is saved as you paste it. In the full app it's checked against Strava in seconds.</p>`
-    : `<p class="muted">This brand quest has ended.</p>`}`;
+    : notStarted ? `<p class="muted">This brand quest opens on ${esc(day(b.startsAt))}. Come back then.</p>` : `<p class="muted">This brand quest has ended.</p>`}`;
 }
 
 function postPage(entryId, fresh) {
@@ -502,8 +594,53 @@ function postPage(entryId, fresh) {
       <button class="btn primary block" type="submit">${p?.status === "rejected" ? "Send the new link" : "Send for review"}</button>
     </form>`;
   return `<button class="back" data-act="back">← My quests</button>
-    ${fresh ? `<section class="done" aria-label="Quest done"><span class="tick" aria-hidden="true">✓</span><p class="eyebrow" style="margin-top:10px">Quest done</p><p class="big">+${esc(e.embers || BASE)} <span>embers</span></p><p class="muted">${esc(entryName(e))}</p></section>` : ""}
+    ${fresh ? `<section class="done" aria-label="Quest done"><span class="tick" aria-hidden="true">✓</span><p class="eyebrow" style="margin-top:10px">Quest done</p><p class="big">+<span class="count-up" data-to="${esc(e.embers || BASE)}" data-entry="${esc(entryId)}" style="font-size:inherit;color:inherit">${esc(e.embers || BASE)}</span> <span>embers</span></p><p class="muted">${esc(entryName(e))}</p></section>` : ""}
     <h1>${head}</h1>${body}`;
+}
+
+// The public brand page (the same as /brands in the real app): pick a template, send a request.
+function brandsPage() {
+  const pick = S.pickTpl && TPL[S.pickTpl] ? S.pickTpl : "";
+  const t = pick ? TPL[pick] : null;
+  const f = S.form;
+  const mine = Object.entries(S.myReq).sort((x, y) => Date.parse(y[1].at) - Date.parse(x[1].at));
+  const label = { pending: "Waiting for review", approved: "Approved", rejected: "Not approved" };
+  const today = new Date().toISOString().slice(0, 10);
+  return `<button class="back" data-act="back">← Back</button>
+    <section class="hero-b"><p class="eyebrow ok" style="margin-top:14px">For brands</p><h1>Your quest. <span>Their posts.</span></h1>
+    <p class="muted">Creator athletes take on your quest and post it on Instagram with your brand as a collaborator. You get real athletes in real content, and you can reuse the best posts in your own ads.</p></section>
+    <ol class="steps"><li><span><b>Pick a quest</b> and set the prize.</span></li><li><span><b>Athletes post it</b> with you as a collaborator.</span></li><li><span><b>You pick the winners.</b> Views count most. Reuse the posts in your ads.</span></li></ol>
+    <h2>Pick a quest</h2>
+    <ul class="list">${TEMPLATES.map((x) => `<li class="tpl ${x.id === pick ? "on" : ""}">
+      <span class="eyebrow">${esc(SPORT_NAME[x.sport])} · ${esc(x.level)}</span><b>${esc(x.title)}</b>
+      <span class="muted small">${esc(x.description)}</span>
+      <span class="proof">${x.proof === "post_only" ? "Content quest: the post is the proof" : "Strava-checked activity, then a post"}</span>
+      <button class="pick" data-act="pick-tpl" data-id="${x.id}">${x.id === pick ? "Picked ✓" : "Launch this one"}</button></li>`).join("")}</ul>
+    <form class="panel" id="launch" data-form="brandreq" style="margin-top:22px">
+      <h2 style="margin-top:0">Launch a quest</h2>
+      <p class="muted small">Pricing is shared after we review your request. Nothing goes live until you've agreed it with us.</p>
+      <div class="field"><label for="r-tpl">Quest</label><select id="r-tpl" name="templateId" required>
+        <option value="" ${pick ? "" : "selected"} disabled>Pick a quest</option>${TEMPLATES.map((x) => `<option value="${x.id}" ${x.id === pick ? "selected" : ""}>${esc(x.title)}</option>`).join("")}</select>
+        ${t ? `<span class="hint">${esc(t.description)}</span>` : ""}</div>
+      <div class="field"><label for="r-brief">What athletes should post <span class="opt">optional</span></label><textarea id="r-brief" name="brief" maxlength="500" placeholder="${esc(t ? t.brief : "Leave empty to use the quest's own brief")}"></textarea><span class="hint">Leave it empty to use our brief, shown in grey.</span></div>
+      <div class="field"><label for="r-prize">Prize for the winners</label><input id="r-prize" name="prize" maxlength="160" required placeholder="e.g. A pair of trail shoes each"></div>
+      <div class="two"><div class="field"><label for="r-win">Winners</label><input id="r-win" name="winners" type="number" min="1" max="20" value="3"></div>
+        <div class="field"><label for="r-rule">Picked by</label><select id="r-rule" name="winnerRule"><option value="brand_choice">You pick</option><option value="most_views">Most views</option></select></div></div>
+      <fieldset class="box"><legend>Coupon for every approved post <span class="opt">optional</span></legend>
+        <div class="two"><div class="field"><label for="r-code">Code</label><input id="r-code" name="couponCode" maxlength="30" autocomplete="off" placeholder="SAVE20"></div>
+        <div class="field"><label for="r-offer">What it gives</label><input id="r-offer" name="couponOffer" maxlength="120" placeholder="20% off"></div></div>
+        <p class="hint muted small" style="margin-top:-6px">Athletes see the code only once their post is approved.</p></fieldset>
+      <div class="two"><div class="field"><label for="r-start">Start <span class="opt">optional</span></label><input id="r-start" name="startsOn" type="date" min="${today}"></div>
+        <div class="field"><label for="r-end">Last day</label><input id="r-end" name="endsOn" type="date" min="${today}" required></div></div>
+      <div class="field"><label for="r-city">City <span class="opt">optional</span></label><input id="r-city" name="city" maxlength="60" placeholder="Bangalore"></div>
+      <div class="field"><label for="r-brand">Brand name</label><input id="r-brand" name="brand" maxlength="60" required autocomplete="organization"></div>
+      <div class="field"><label for="r-ig">Brand's Instagram</label><input id="r-ig" name="instagram" required placeholder="@yourbrand" autocomplete="off"><span class="hint">Athletes invite this account as a collaborator on their posts.</span></div>
+      <div class="field"><label for="r-email">Your email</label><input id="r-email" name="email" type="email" required autocomplete="email"></div>
+      ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ""}
+      <button class="btn primary block" type="submit">Send for review</button>
+    </form>
+    ${mine.length ? `<h2>Your requests <span class="count">${mine.length}</span></h2><ul class="rows">${mine.map(([, r]) => `<li><span>${esc(r.brand)} · ${esc(TPL[r.templateId]?.title || "Quest")}</span><span class="pill ${r.status === "approved" ? "live" : r.status === "rejected" ? "bad" : ""}">${esc(label[r.status] || r.status)}</span></li>`).join("")}</ul>` : ""}
+    <p class="muted small" style="margin-top:16px">We only use your email to talk to you about this quest.</p>`;
 }
 
 function shopPage() {
@@ -537,6 +674,9 @@ function profilePage() {
     <p class="note">${esc(where)}</p>
     <h2>About this preview</h2>
     <p class="muted small">This is LIMITLINE as a working preview on claude.ai. The full app adds logins, automatic Strava checks and emails. Train. Post. Get rewarded.</p>
+    <h2>For brands</h2>
+    <p class="muted small">Brands pick a ready-made quest, set the prize and send it for review. Nothing goes live until the founder approves it.</p>
+    <p><button class="btn sm" data-act="open-brands">Open the brand page</button></p>
     ${S.mode === "device" ? `<p><button class="btn sm" data-act="reset">Clear my progress on this device</button></p>` : ""}`;
 }
 
@@ -551,8 +691,24 @@ function adminPage() {
   const brands = Object.entries(S.brands).sort((x, y) => Date.parse(y[1].endsAt) - Date.parse(x[1].endsAt));
   const items = Object.entries(S.shop).sort((x, y) => x[1].price - y[1].price);
   const allQ = ath.reduce((s, [, a]) => s + Object.keys(a.entries).length, 0);
+  const pending = [];
+  for (const [uid, d] of Object.entries(S.requests)) for (const [rid, r] of Object.entries((d && d.requests) || {})) if (r.status === "pending") pending.push({ uid, rid, r });
+  pending.sort((x, y) => Date.parse(x.r.at) - Date.parse(y.r.at));
   return `<h1>Admin</h1>
     <p class="muted small">${ath.length} athletes · ${allQ} quests logged · only you see this.</p>
+    <h2>Requests from brands <span class="count">${pending.length}</span></h2>
+    ${pending.length ? pending.map(({ uid, rid, r }) => {
+      const tp = TPL[r.templateId];
+      return `<div class="panel"><b>${esc(r.brand)}</b> · ${esc(tp?.title || "Quest")} · @${esc(r.instagram)}
+        <p class="muted small">${tp?.proof === "post_only" ? "Post only (hidden from athletes until Milestone 2)" : esc(Q[tp?.questId]?.label || "")} · ${r.startsAt ? "from " + esc(day(r.startsAt)) : "from approval"} to ${esc(day(r.endsAt))}${r.city ? " · " + esc(r.city) : ""}</p>
+        <p class="small">Prize: ${esc(r.prize)} · ${esc(r.winners)} winner${r.winners === 1 ? "" : "s"} · ${esc(WINNER_RULES[r.winnerRule] || "")}</p>
+        <p class="small">Coupon: ${r.couponCode ? esc(r.couponCode) + " (" + esc(r.couponOffer) + ")" : "none"}</p>
+        <p class="muted small">Brief: ${esc(r.brief)}</p>
+        <p class="small break">${esc(r.email)}</p>
+        <div class="row-actions"><button class="btn sm primary" data-act="approve-req" data-u="${esc(uid)}" data-r="${esc(rid)}">Approve</button>
+        <button class="btn sm" data-act="reject-req" data-u="${esc(uid)}" data-r="${esc(rid)}">Reject</button></div></div>`;
+    }).join("") : `<p class="muted">None waiting. Brands send them from the brand page.</p>`}
+    <p class="muted small">Approve only once the fee is agreed and paid. Approving puts it live for athletes.</p>
     <h2>Posts to check <span class="count">${posts.length}</span></h2>
     ${posts.length ? posts.map(({ aid, eid, p, e }) => {
       const b = e.brandId ? S.brands[e.brandId] : null;
@@ -572,7 +728,7 @@ function adminPage() {
     <h2>Brand quests <span class="count">${brands.length}</span></h2>
     ${brands.length ? `<ul class="rows">${brands.map(([id, b]) => {
       const live = b.active && Date.parse(b.endsAt) > Date.now();
-      return `<li><span><b>${esc(b.brand)}</b> · ${esc(b.title)}<br><span class="muted small">${esc(Q[b.questId]?.label ?? "")} · ends ${esc(day(b.endsAt))} · ${live ? "live" : b.active ? "ended" : "closed"}</span></span>
+      return `<li><span><b>${esc(b.brand)}</b> · ${esc(b.title)}<br><span class="muted small">${esc(Q[b.questId]?.label ?? "Post only (hidden until Milestone 2)")} · ends ${esc(day(b.endsAt))} · ${live ? "live" : b.active ? "ended" : "closed"}</span></span>
         <button class="btn sm" data-act="togglebrand" data-id="${esc(id)}">${b.active ? "Close" : "Reopen"}</button></li>`;
     }).join("")}</ul>` : `<p class="muted">None yet. Add one once a brand agrees in writing.</p>`}
     <form class="panel" data-form="brand" style="margin-top:12px">
@@ -612,6 +768,7 @@ function render() {
   v.innerHTML = view();
   for (const el of v.querySelectorAll("input,textarea,select")) if (el.id && ("__" + el.id) in S.form && el.type !== "submit") el.value = S.form["__" + el.id];
   if (active) document.getElementById(active)?.focus();
+  countUp();
   const tabs = [["quests", "Quests"], ["shop", "Shop"], ["profile", "Profile"]].concat(S.owner ? [["admin", "Admin"]] : []);
   const key = tabs.map((t) => t[0]).join() + S.tab + Boolean(S.detail);
   if (key !== lastKey) {
@@ -625,11 +782,96 @@ function toast(msg) {
   t.textContent = msg; t.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
 }
-function go(changes) {
-  Object.assign(S, changes);
-  S.error = ""; S.form = {};
-  render();
-  scrollTo({ top: 0 });
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Move to another screen. `how.dir` says which way the page slides (nav-forward, nav-back, tab-next,
+// tab-prev); `how.morph` names the card title that flies into the next page's heading.
+function go(changes, how = {}) {
+  const apply = () => { Object.assign(S, changes); S.error = ""; S.form = {}; render(); scrollTo({ top: 0 }); };
+  if (!how.dir || reducedMotion()) return apply();
+  const mark = (on) => {
+    if (!how.morph) return;
+    const el = document.querySelector(`[data-morph="${CSS.escape(how.morph)}"]`);
+    if (el) el.style.viewTransitionName = on ? "hero" : "";
+  };
+  if (!document.startViewTransition) {
+    apply();
+    const x = { "nav-forward": 60, "nav-back": -60, "tab-next": 30, "tab-prev": -30 }[how.dir] || 0;
+    document.getElementById("view").animate([{ opacity: 0, translate: `${x}px 0` }, { opacity: 1, translate: "0 0" }], { duration: 420, easing: "cubic-bezier(0.2, 0.9, 0.25, 1)" });
+    return;
+  }
+  const root = document.documentElement;
+  root.dataset.vt = how.dir;
+  mark(true);
+  const t = document.startViewTransition(() => { apply(); mark(true); });
+  t.finished.finally(() => { mark(false); delete root.dataset.vt; });
+}
+
+// A light tick: Android vibrates; iPhone (iOS 18+) ticks when a native switch toggles.
+let iosSwitch = null;
+function haptic(kind = "tap") {
+  if (reducedMotion()) return;
+  if (typeof navigator.vibrate === "function") { try { navigator.vibrate(kind === "success" ? [10, 60, 18] : 8); } catch {} return; }
+  if (!iosSwitch) {
+    iosSwitch = document.createElement("label"); iosSwitch.setAttribute("aria-hidden", "true"); iosSwitch.style.display = "none";
+    const i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1;
+    iosSwitch.appendChild(i); document.body.appendChild(iosSwitch);
+  }
+  iosSwitch.click();
+  if (kind === "success") setTimeout(() => iosSwitch && iosSwitch.click(), 90);
+}
+// Press, release spring and the ring where your finger lands, for everything tappable.
+(() => {
+  const TAP = "button, a[href], select, label, [data-act]";
+  const HAPTIC = "button, .btn, [data-act]";
+  let pressed = null;
+  const release = () => {
+    if (!pressed) return;
+    const { el, at } = pressed; pressed = null;
+    setTimeout(() => { el.classList.remove("is-pressed"); el.classList.add("is-released"); el.addEventListener("animationend", () => el.classList.remove("is-released"), { once: true }); }, Math.max(0, 110 - (performance.now() - at)));
+  };
+  document.addEventListener("pointerdown", (e) => {
+    if (reducedMotion() || e.button > 0) return;
+    const el = e.target.closest(TAP);
+    if (!el || el.disabled || el.matches("input, textarea")) return;
+    release();
+    el.classList.remove("is-released"); el.classList.add("is-pressed");
+    pressed = { el, at: performance.now() };
+    const b = document.createElement("span");
+    b.className = el.matches(".primary, .chip.go") ? "tap-burst strong" : "tap-burst";
+    b.style.left = e.clientX + "px"; b.style.top = e.clientY + "px";
+    b.addEventListener("animationend", () => b.remove(), { once: true });
+    document.body.appendChild(b);
+    if (e.pointerType !== "mouse" && el.matches(HAPTIC) && typeof navigator.vibrate === "function" && navigator.userActivation?.hasBeenActive) haptic();
+  }, { passive: true, capture: true });
+  document.addEventListener("pointermove", (e) => {
+    if (!pressed || e.pointerType === "mouse") return;
+    const r = pressed.el.getBoundingClientRect();
+    if (e.clientX < r.left - 12 || e.clientX > r.right + 12 || e.clientY < r.top - 12 || e.clientY > r.bottom + 12) { pressed.el.classList.remove("is-pressed"); pressed = null; }
+  }, { passive: true, capture: true });
+  document.addEventListener("pointerup", release, { passive: true, capture: true });
+  document.addEventListener("pointercancel", release, { passive: true, capture: true });
+  document.addEventListener("click", (e) => {
+    if (typeof navigator.vibrate === "function" || e.detail === 0) return;
+    const el = e.target.closest(HAPTIC);
+    if (el && !el.disabled) haptic();
+  }, { capture: true });
+})();
+
+// The "+10 embers" on a finished quest counts up once, from zero.
+function countUp() {
+  const el = document.querySelector(".count-up");
+  if (!el || S.counted === el.dataset.entry) return;
+  S.counted = el.dataset.entry;
+  const to = Number(el.dataset.to) || 0;
+  if (reducedMotion()) return;
+  const t0 = performance.now(), dur = 900;
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / dur);
+    el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  el.textContent = "0";
+  requestAnimationFrame(step);
 }
 
 // ---------- Actions ----------
@@ -637,13 +879,29 @@ document.addEventListener("click", async (ev) => {
   const el = ev.target.closest("[data-act]");
   if (!el) return;
   const { act, id } = el.dataset;
-  if (act === "tab") { go({ tab: id, detail: null }); try { history.replaceState(null, "", "#" + id); } catch {} }
-  if (act === "qtab") go({ questTab: id });
+  const ORDER = ["quests", "shop", "profile", "admin"];
+  if (act === "tab") {
+    if (S.tab === id && !S.detail) return;
+    go({ tab: id, detail: null }, { dir: S.detail ? "nav-back" : ORDER.indexOf(id) >= ORDER.indexOf(S.tab) ? "tab-next" : "tab-prev" });
+    try { history.replaceState(null, "", "#" + id); } catch {}
+  }
+  if (act === "qtab" && S.questTab !== id) go({ questTab: id }, { dir: id === "brands" ? "tab-next" : "tab-prev" });
   if (act === "explain") { S.explain = !S.explain; render(); }
-  if (act === "open-quest") go({ detail: { kind: "quest", id } });
-  if (act === "open-brand") go({ detail: { kind: "brand", id } });
-  if (act === "open-post") go({ detail: { kind: "post", entryId: id, fresh: false } });
-  if (act === "back") go({ detail: null });
+  if (act === "open-quest") go({ detail: { kind: "quest", id } }, { dir: "nav-forward", morph: "q-" + id });
+  if (act === "open-brand") go({ detail: { kind: "brand", id } }, { dir: "nav-forward", morph: "b-" + id });
+  if (act === "open-post") go({ detail: { kind: "post", entryId: id, fresh: false } }, { dir: "nav-forward" });
+  if (act === "open-brands") go({ detail: { kind: "brands" }, pickTpl: null }, { dir: "nav-forward" });
+  if (act === "pick-tpl") {
+    S.pickTpl = id;
+    const sel = document.getElementById("r-tpl"); if (sel) sel.value = id; // render() keeps what's in the fields
+    render();
+    document.getElementById("launch")?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+  }
+  if (act === "back") {
+    const d = S.detail;
+    const morph = d?.kind === "quest" ? "q-" + d.id : d?.kind === "brand" ? "b-" + d.id : undefined;
+    go({ detail: null }, { dir: "nav-back", morph });
+  }
   if (act === "redeem") {
     const s = S.shop[id]; const t = totals(S.me);
     if (!s || s.stock < 1 || t.balance < s.price) return;
@@ -673,10 +931,69 @@ document.addEventListener("click", async (ev) => {
       if (item && status === "handed_over") await db.doc("shop/" + r.itemId).update({ stock: Math.max(0, (Number(item.stock) || 0) - 1) });
     }, status === "handed_over" ? "Marked as handed over" : "Cancelled, embers refunded");
   }
+  if (act === "approve-req" || act === "reject-req") {
+    const { u, r: rid } = el.dataset;
+    const r = S.requests[u]?.requests?.[rid];
+    if (!r || r.status !== "pending") return;
+    if (act === "reject-req") {
+      await ownerWrite(() => db.doc("brandRequests/" + u).update({ requests: { [rid]: { status: "rejected", reviewedAt: new Date().toISOString() } } }), "Rejected. Let the brand know by email.");
+      return;
+    }
+    const tp = TPL[r.templateId];
+    await ownerWrite(async () => {
+      // The coupon code stays in the request, which only you can read; athletes see the offer.
+      const ref = await db.collection("brandQuests").add({
+        brand: r.brand, instagram: r.instagram, title: tp.title, questId: tp.questId || null, templateId: tp.id, proof: tp.proof,
+        brief: r.brief, prize: r.prize, winners: r.winners, winnerRule: r.winnerRule, couponOffer: r.couponOffer || null,
+        city: r.city || null, startsAt: r.startsAt || null, endsAt: r.endsAt, active: true, status: "live", createdAt: new Date().toISOString(),
+      });
+      await db.doc("brandRequests/" + u).update({ requests: { [rid]: { status: "approved", brandQuestId: ref?.id ?? null, reviewedAt: new Date().toISOString() } } });
+    }, tp.proof === "post_only" ? "Approved. Athletes see it once post-only proof ships." : "Approved. It's live for athletes from its start date.");
+    haptic("success");
+  }
   if (act === "togglebrand") await ownerWrite(() => db.doc("brandQuests/" + id).update({ active: !S.brands[id].active }));
   if (act === "toggleitem") await ownerWrite(() => db.doc("shop/" + id).update({ active: S.shop[id].active === false }));
   if (act === "stock") await ownerWrite(() => db.doc("shop/" + id).update({ stock: Math.max(0, (Number(S.shop[id].stock) || 0) + Number(el.dataset.d)) }));
 });
+
+document.addEventListener("change", (ev) => {
+  if (ev.target.id === "r-tpl") { S.pickTpl = ev.target.value; render(); }
+});
+
+// The brand request, checked like lib/brand-requests.ts in the real app.
+function parseRequest(d) {
+  const g = (k) => String(d[k] ?? "").trim();
+  const tp = TPL[g("templateId")];
+  if (!tp) return { error: "Pick a quest" };
+  const brand = g("brand");
+  if (!brand || brand.length > 60) return { error: "Brand name: 1 to 60 characters" };
+  const instagram = handleOf(g("instagram"));
+  if (!/^[a-z0-9._]{1,30}$/.test(instagram)) return { error: "Add your brand's Instagram handle" };
+  const email = g("email").toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return { error: "That email doesn't look right" };
+  const prize = g("prize");
+  if (!prize || prize.length > 160) return { error: "Say what the winners get (up to 160 characters)" };
+  const winners = g("winners") ? Number(g("winners")) : 1;
+  if (!Number.isInteger(winners) || winners < 1 || winners > 20) return { error: "Winners: 1 to 20" };
+  const winnerRule = WINNER_RULES[g("winnerRule")] ? g("winnerRule") : "brand_choice";
+  const couponCode = g("couponCode"), couponOffer = g("couponOffer");
+  if (couponCode && !/^[A-Za-z0-9_-]{3,30}$/.test(couponCode)) return { error: "Coupon code: 3 to 30 letters, numbers, - or _" };
+  if (couponCode && !couponOffer) return { error: "Say what the coupon gives, e.g. 20% off" };
+  if (couponOffer && !couponCode) return { error: "Add the coupon code too" };
+  const now = Date.now(), dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+  const start = g("startsOn") ? new Date(g("startsOn") + "T00:00:00") : null;
+  if (start && (isNaN(start) || start < dayStart)) return { error: "The start date can't be in the past" };
+  const end = g("endsOn") ? new Date(g("endsOn") + "T23:59:00") : null;
+  if (!end || isNaN(end)) return { error: "Pick the last day" };
+  if (end.getTime() <= now) return { error: "The end date has to be in the future" };
+  if (start && end <= start) return { error: "The last day has to be after the start" };
+  if (end.getTime() > now + 120 * 86400000) return { error: "A quest can run for 120 days at most" };
+  const city = g("city");
+  if (city.length > 60) return { error: "City: 60 characters at most" };
+  const brief = g("brief") || tp.brief;
+  if (brief.length > 500) return { error: "What to post: 500 characters at most" };
+  return { value: { templateId: tp.id, brand, instagram, email, prize, winners, winnerRule, couponCode: couponCode || null, couponOffer: couponOffer || null, startsAt: start ? start.toISOString() : null, endsAt: end.toISOString(), city: city || null, brief, status: "pending", at: new Date().toISOString() } };
+}
 
 document.addEventListener("submit", async (ev) => {
   const f = ev.target.closest("[data-form]");
@@ -692,7 +1009,7 @@ document.addEventListener("submit", async (ev) => {
     const brandId = f.dataset.brand || null;
     const eid = newId();
     const ok = await saveMine({ entries: { [eid]: { questId: f.dataset.quest, brandId, link: parsed.link, activityId: parsed.id, embers: BASE, at: new Date().toISOString() } } });
-    if (ok) go({ detail: { kind: "post", entryId: eid, fresh: true } });
+    if (ok) { haptic("success"); go({ detail: { kind: "post", entryId: eid, fresh: true } }, { dir: "nav-forward" }); }
   }
   if (kind === "post") {
     S.form.post = data.link;
@@ -701,7 +1018,24 @@ document.addEventListener("submit", async (ev) => {
     const eid = f.dataset.entry;
     if (Object.entries(S.me.posts).some(([k, p]) => k !== eid && p.url === parsed.url)) { S.error = "That post was already used for another quest"; render(); return; }
     const ok = await saveMine({ posts: { [eid]: { url: parsed.url, status: "waiting", reason: null, embers: null, at: new Date().toISOString() } } });
-    if (ok) { S.error = ""; S.form = {}; render(); toast("Sent for review"); }
+    if (ok) { S.error = ""; S.form = {}; render(); toast("Sent for review"); haptic("success"); }
+  }
+  if (kind === "brandreq") {
+    const parsed = parseRequest(data);
+    if (parsed.error) { S.error = parsed.error; render(); document.querySelector("#launch .err")?.scrollIntoView({ block: "center" }); return; }
+    if (S.mode !== "live" || !db || !S.uid) { S.error = "This preview can't send requests for your account. Ask the founder to add you as a Contributor."; render(); return; }
+    if (Object.values(S.myReq).filter((r) => r.status === "pending").length >= 3) { S.error = "You already have requests waiting for review. We'll reply soon."; render(); return; }
+    const rid = newId();
+    try {
+      const ref = db.doc("brandRequests/" + S.uid);
+      if (!S.myReqExists) { await ref.set({ requests: { [rid]: parsed.value } }); S.myReqExists = true; }
+      else await ref.update({ requests: { [rid]: parsed.value } });
+      document.getElementById("launch")?.reset();
+      S.error = ""; S.form = {}; S.pickTpl = null; render();
+      haptic("success");
+      toast("Request sent. We'll reply with pricing.");
+      scrollTo({ top: document.body.scrollHeight, behavior: reducedMotion() ? "auto" : "smooth" });
+    } catch { S.error = "Couldn't send that. Try again in a moment."; render(); }
   }
   if (kind === "brand" && S.owner && db) {
     const ends = data.ends ? new Date(data.ends + "T23:59:00") : null;
@@ -726,5 +1060,6 @@ document.addEventListener("submit", async (ev) => {
 // open the tab named in the link (#shop, #profile, #admin), if any
 const startTab = (location.hash || "").slice(1);
 if (["quests", "shop", "profile", "admin"].includes(startTab)) S.tab = startTab;
+if (startTab === "brands") S.detail = { kind: "brands" };
 boot();
 </script>
