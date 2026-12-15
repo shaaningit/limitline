@@ -1700,3 +1700,192 @@ textarea {
   flex-direction: column;
   gap: 8px;
 }
+
+/* ---------- Touch feel and page transitions (Dec 15: "banger UI, even the tap gestures") ----------
+   components/tap.tsx adds .is-pressed while a finger is down and .is-released when it lifts, and
+   drops a .tap-burst where the finger landed. `scale` (not transform) so it stacks with the tilt
+   and reveal transforms. --press is how far each kind of control sinks. */
+:root {
+  --press: 0.96;
+  /* A real spring: overshoots a little, settles fast. Browsers without linear() use the curve. */
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.104 28%, 1.067 33.2%, 1.009 41.1%, 0.993 44.3%, 0.986 48.5%, 0.991 56.1%, 1.002 66.4%, 1.001 85%, 1);
+  --glide: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.tilt {
+  --press: 0.975;
+}
+.button {
+  --press: 0.95;
+}
+.bottom-nav a {
+  --press: 0.82;
+}
+.quest-tabs a {
+  --press: 0.93;
+}
+.is-pressed {
+  animation: tap-press 0.11s cubic-bezier(0.3, 0, 0.5, 1) forwards;
+}
+.is-released {
+  animation: tap-release 0.55s var(--spring);
+}
+@keyframes tap-press {
+  to {
+    scale: var(--press);
+  }
+}
+@keyframes tap-release {
+  from {
+    scale: var(--press);
+  }
+  to {
+    scale: 1;
+  }
+}
+.button.is-pressed {
+  filter: brightness(1.08);
+}
+.button:active:not(:disabled) {
+  transform: none; /* the press above replaces the old fixed squeeze */
+}
+
+/* The ring where your finger lands. White on volt buttons so it reads against the volt. */
+.tap-burst {
+  position: fixed;
+  z-index: 9999;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--volt);
+  pointer-events: none;
+  animation: tap-burst 0.55s var(--glide) forwards;
+}
+.tap-burst.strong {
+  border: 2px solid #fff;
+  box-shadow: 0 0 16px rgb(206 255 0 / 0.7);
+}
+@keyframes tap-burst {
+  from {
+    opacity: 0.8;
+    scale: 0.3;
+  }
+  to {
+    opacity: 0;
+    scale: 4.2;
+  }
+}
+
+/* Page transitions. The top bar and bottom nav stay still; only the page moves.
+   nav-forward: deeper (a quest, a post). The old page recedes, the new one arrives from the right.
+   nav-back:    the reverse.
+   tab-next / tab-prev: sideways between tabs, a shorter slide. */
+::view-transition {
+  pointer-events: none; /* taps during a transition reach the new page */
+}
+::view-transition-group(app-bar),
+::view-transition-group(bottom-nav) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(app-bar),
+::view-transition-old(bottom-nav) {
+  display: none;
+}
+::view-transition-new(app-bar),
+::view-transition-new(bottom-nav) {
+  animation: none;
+}
+::view-transition-old(.nav-forward) {
+  animation: 0.14s ease-in both vt-out;
+  --vt-x: -48px;
+  --vt-s: 0.96;
+}
+::view-transition-new(.nav-forward) {
+  animation:
+    0.24s ease-out 0.11s both vt-fade,
+    0.5s var(--glide) both vt-in;
+  --vt-x: 72px;
+}
+::view-transition-old(.nav-back) {
+  animation: 0.14s ease-in both vt-out;
+  --vt-x: 72px;
+  --vt-s: 1;
+}
+::view-transition-new(.nav-back) {
+  animation:
+    0.24s ease-out 0.11s both vt-fade,
+    0.5s var(--glide) both vt-in;
+  --vt-x: -48px;
+  --vt-s0: 0.96;
+}
+::view-transition-old(.tab-next) {
+  animation: 0.12s ease-in both vt-out;
+  --vt-x: -36px;
+  --vt-s: 1;
+}
+::view-transition-new(.tab-next) {
+  animation:
+    0.22s ease-out 0.09s both vt-fade,
+    0.45s var(--glide) both vt-in;
+  --vt-x: 36px;
+}
+::view-transition-old(.tab-prev) {
+  animation: 0.12s ease-in both vt-out;
+  --vt-x: 36px;
+  --vt-s: 1;
+}
+::view-transition-new(.tab-prev) {
+  animation:
+    0.22s ease-out 0.09s both vt-fade,
+    0.45s var(--glide) both vt-in;
+  --vt-x: -36px;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    translate: var(--vt-x) 0;
+    scale: var(--vt-s, 1);
+    filter: blur(2px);
+  }
+}
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    translate: var(--vt-x) 0;
+    scale: var(--vt-s0, 1);
+  }
+}
+/* A tapped quest card's title flies into the next page's heading. */
+::view-transition-group(.morph) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--glide);
+  z-index: 50;
+}
+::view-transition-image-pair(.morph) {
+  animation: vt-morph-blur 0.5s var(--glide);
+}
+@keyframes vt-morph-blur {
+  35% {
+    filter: blur(1.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+  .is-pressed,
+  .is-released,
+  .tap-burst {
+    animation: none;
+  }
+}

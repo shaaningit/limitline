@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { Reveal } from "@/components/motion";
 import { BikeIcon, ChevronIcon, EmberIcon, FlameIcon, HikeIcon, RunIcon, SwimIcon } from "@/components/icons";
 import { StravaConnectButton, StravaReturnMessage } from "@/components/strava-connect";
@@ -33,7 +34,7 @@ function PostStatus({ e }: { e: MyEntry }) {
   if (p?.status === "approved") return <span className="chip-post done">Posted · +{p.embers}</span>;
   if (p?.status === "waiting") return <span className="chip-post wait">Post in review</span>;
   return (
-    <Link className="chip-post go" href={`/post/${e.id}`}>
+    <Link className="chip-post go" href={`/post/${e.id}`} transitionTypes={["nav-forward"]}>
       {p?.status === "rejected" ? "Fix post" : `Post it ×${EMBERS.postMultiplier}`}
     </Link>
   );
@@ -65,7 +66,7 @@ export default async function QuestsPage({ searchParams }: PageProps<"/quests">)
         <span className="today-orb" aria-hidden="true" />
         <div className="today-top">
           <span className="eyebrow">This week</span>
-          <Link href="/quests/embers" className="muted small">
+          <Link href="/quests/embers" className="muted small" transitionTypes={["nav-forward"]}>
             How embers work
           </Link>
         </div>
@@ -81,7 +82,12 @@ export default async function QuestsPage({ searchParams }: PageProps<"/quests">)
             <div className="today-label">{streak.weeks === 1 ? "week" : "weeks"} in a row</div>
           </div>
           <div>
-            <Link className="today-big embers" href="/quests/embers" aria-label={`${balance} embers. How embers work`}>
+            <Link
+              className="today-big embers"
+              href="/quests/embers"
+              aria-label={`${balance} embers. How embers work`}
+              transitionTypes={["nav-forward"]}
+            >
               <EmberIcon size={30} />
               <span aria-hidden="true">{balance}</span>
             </Link>
@@ -149,10 +155,10 @@ export default async function QuestsPage({ searchParams }: PageProps<"/quests">)
 
       {/* Two kinds of quests (Nov 30): LIMITLINE's own, and quests brands sponsor. */}
       <nav className="quest-tabs" aria-label="Quest type">
-        <Link href="/quests" aria-current={brandsTab ? undefined : "page"} scroll={false}>
+        <Link href="/quests" aria-current={brandsTab ? undefined : "page"} scroll={false} transitionTypes={["tab-prev"]}>
           LIMITLINE <span className="count">{QUEST_IDS.length}</span>
         </Link>
-        <Link href="/quests?tab=brands" aria-current={brandsTab ? "page" : undefined} scroll={false}>
+        <Link href="/quests?tab=brands" aria-current={brandsTab ? "page" : undefined} scroll={false} transitionTypes={["tab-next"]}>
           Brands <span className="count">{brandQuests.length}</span>
           {brandQuests.length > 0 && <span className="live-dot" aria-label="live" />}
         </Link>
@@ -175,12 +181,14 @@ export default async function QuestsPage({ searchParams }: PageProps<"/quests">)
                   const done = entries.filter((e) => e.quest_id === questId && e.status === "verified").length;
                   return (
                     <li key={questId} className="rv">
-                      <Link href={`/quests/${questId}`} className="tilt" data-tilt="4">
+                      <Link href={`/quests/${questId}`} className="tilt" data-tilt="4" transitionTypes={["nav-forward"]}>
                         <span className={`sport-badge ${quest.sport}`}>
                           <Icon size={26} />
                         </span>
                         <span className="quest-text">
-                          <span className="quest-name">{quest.label}</span>
+                          <ViewTransition name={`quest-${questId}`} share="morph" default="none">
+                            <span className="quest-name">{quest.label}</span>
+                          </ViewTransition>
                           <span className="muted small">
                             <span className="ok">+{EMBERS.base}</span> · ×{EMBERS.postMultiplier} when posted
                             {done > 0 ? ` · done ${done}×` : ""}
@@ -277,7 +285,7 @@ function ResultCard({ entry, name }: { entry: MyEntry; name: string }) {
       </p>
       <div style={{ display: "flex", gap: "var(--space-1)", flexWrap: "wrap", alignItems: "center" }}>
         {!entry.post && (
-          <Link className="button button-primary" href={`/post/${entry.id}`}>
+          <Link className="button button-primary" href={`/post/${entry.id}`} transitionTypes={["nav-forward"]}>
             Post it
           </Link>
         )}
@@ -314,12 +322,14 @@ function BrandQuestList({ quests }: { quests: BrandQuest[] }) {
         const ends = new Date(b.ends_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
         return (
           <li key={b.id} className="rv">
-            <Link href={`/quests/brand/${b.id}`} className="tilt" data-tilt="4">
+            <Link href={`/quests/brand/${b.id}`} className="tilt" data-tilt="4" transitionTypes={["nav-forward"]}>
               <span className="brand-top">
                 <span className="eyebrow">{b.brand} presents</span>
                 <span className="muted small">ends {ends}</span>
               </span>
-              <span className="brand-title">{b.title}</span>
+              <ViewTransition name={`brand-${b.id}`} share="morph" default="none">
+                <span className="brand-title">{b.title}</span>
+              </ViewTransition>
               <span className="brand-meta">
                 <span className={`sport-badge ${quest.sport} small`}>
                   <Icon size={18} />

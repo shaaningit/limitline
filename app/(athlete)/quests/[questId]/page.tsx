@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { Reveal } from "@/components/motion";
 import { notFound } from "next/navigation";
 import { StravaConnectButton, StravaReturnMessage } from "@/components/strava-connect";
@@ -30,11 +31,13 @@ export default async function QuestPage({ params, searchParams }: PageProps<"/qu
     <>
       <Reveal />
       <p style={{ margin: "var(--space-2) 0 0" }}>
-        <Link href="/quests" className="muted small">
+        <Link href="/quests" className="muted small" transitionTypes={["nav-back"]}>
           ← My quests
         </Link>
       </p>
-      <h1 className="ltitle">{quest.label}</h1>
+      <ViewTransition name={`quest-${questId}`} share="morph" default="none">
+        <h1 className="ltitle">{quest.label}</h1>
+      </ViewTransition>
       <p className="reward-line">
         <span className="ok">+{EMBERS.base} embers</span> when it&apos;s checked ·{" "}
         <span className="ok">×{EMBERS.postMultiplier}</span> when you post it

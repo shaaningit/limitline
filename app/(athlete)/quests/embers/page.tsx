@@ -12,7 +12,7 @@ export default function EmbersPage() {
         ))}
       </ul>
       <p style={{ marginTop: "var(--space-3)" }}>
-        <Link className="button" href="/quests">
+        <Link className="button" href="/quests" transitionTypes={["nav-back"]}>
           Back to My quests
         </Link>
       </p>

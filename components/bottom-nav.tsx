@@ -24,22 +24,24 @@ export function BottomNavView({ avatarUrl, pathname }: { avatarUrl: string | nul
   const at = (href: string) => pathname !== null && pathname.startsWith(href);
   const profileActive = at("/profile");
   const index = profileActive ? TABS.length : Math.max(0, TABS.findIndex((t) => at(t.href)));
+  // The page slides toward the tab you tapped: left for a tab on the right, right for one on the left.
+  const slide = (i: number) => (i >= index ? "tab-next" : "tab-prev");
   return (
-    <nav className="bottom-nav" aria-label="Main" style={{ "--i": index } as React.CSSProperties}>
+    <nav className="bottom-nav" aria-label="Main" style={{ "--i": index, viewTransitionName: "bottom-nav" } as React.CSSProperties}>
       <span className="nav-ind" aria-hidden="true" />
       <ul>
-        {TABS.map(({ href, label, Icon }) => {
+        {TABS.map(({ href, label, Icon }, i) => {
           const active = at(href);
           return (
             <li key={href}>
-              <Link href={href} aria-label={label} aria-current={active ? "page" : undefined}>
+              <Link href={href} aria-label={label} aria-current={active ? "page" : undefined} transitionTypes={[slide(i)]}>
                 <Icon size={28} filled={active} />
               </Link>
             </li>
           );
         })}
         <li>
-          <Link href="/profile" aria-label="Profile" aria-current={profileActive ? "page" : undefined}>
+          <Link href="/profile" aria-label="Profile" aria-current={profileActive ? "page" : undefined} transitionTypes={[slide(TABS.length)]}>
             <span className="avatar">
               {avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- a small remote photo; next/image would need every photo host configured

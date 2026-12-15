@@ -60,7 +60,12 @@ Premium sports product, not a kids' game; it keeps the game mechanics (streak, e
 
 - Spacing on an 8px grid: `--space-1` 8px, `--space-2` 16px, `--space-3` 24px, `--space-4` 32px, `--space-6` 48px. A heading has more space above it than below it.
 - Corners: `--radius` 14px for buttons and inputs, 18-20px for cards, fully round for pills.
-- Motion is quiet: 0.12-0.3 s ease, small scale on press, one celebration (the +% result) and the opening graphic. Everything is off under `prefers-reduced-motion`.
+- Motion (founder, Dec 15: "the most banger UI/UX, animations and transitions, even the tap gestures"). Every new screen and control must feel alive to the touch. This replaces the earlier "motion is quiet" rule:
+  - **Taps:** everything tappable sinks while pressed and springs back past its size on release; a volt ring opens where the finger lands; buttons, tabs and cards give a haptic tick (Android vibrate; iPhone iOS 18+ via the system switch). One listener does this app-wide: `components/tap.tsx`. Tune how far a control sinks with `--press`.
+  - **Pages:** links say which way they go with `transitionTypes`: `nav-forward` (deeper), `nav-back`, `tab-next`, `tab-prev`. The page slides that way; the top bar and bottom nav stay still. A card's title that reappears as the next page's heading shares a `<ViewTransition name>` so it flies across. New links must carry a type.
+  - **Scroll and touch depth** (Nov 5): reveal on scroll (`.rv`), tilt toward the finger (`.tilt`), rubber-band pull, collapsing title (`components/motion.tsx`).
+  - Springs, not linear easing (`--spring`, `--glide`). Old content leaves fast (~0.14 s), new content arrives gently (~0.45 s).
+  - Everything is off under `prefers-reduced-motion`.
 
 ## Browser details
 

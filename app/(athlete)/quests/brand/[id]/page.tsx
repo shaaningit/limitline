@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { Reveal } from "@/components/motion";
 import { StravaConnectButton, StravaReturnMessage } from "@/components/strava-connect";
@@ -32,12 +33,14 @@ export default async function BrandQuestPage({ params, searchParams }: PageProps
     <>
       <Reveal />
       <p style={{ margin: "var(--space-2) 0 0" }}>
-        <Link href="/quests?tab=brands" className="muted small">
+        <Link href="/quests?tab=brands" className="muted small" transitionTypes={["nav-back"]}>
           ← Brand quests
         </Link>
       </p>
       <p className="eyebrow brand-eyebrow">{bq.brand} presents</p>
-      <h1 className="ltitle">{bq.title}</h1>
+      <ViewTransition name={`brand-${bq.id}`} share="morph" default="none">
+        <h1 className="ltitle">{bq.title}</h1>
+      </ViewTransition>
       <p className="reward-line">
         {QUESTS[bq.quest_id].label} · <span className="ok">+{EMBERS.base} embers</span>, ×{EMBERS.postMultiplier} when you post it ·{" "}
         {bq.notStarted && bq.starts_at ? `opens ${day(bq.starts_at)}` : open ? `ends ${ends}` : "ended"}

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Manrope } from "next/font/google";
+import { Tap } from "@/components/tap";
 import "./globals.css";
 
 // DESIGN.md (premium, Nov 4): Archivo, a wide athletic face, for headings, numbers and the
@@ -20,7 +21,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
-      <body>{children}</body>
+      <body>
+        <Tap />
+        {children}
+      </body>
     </html>
   );
 }

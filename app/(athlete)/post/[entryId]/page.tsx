@@ -30,7 +30,7 @@ export default async function PostPage({ params, searchParams }: PageProps<"/pos
     <>
       <Reveal />
       <p style={{ margin: "var(--space-2) 0 0" }}>
-        <Link href="/quests" className="muted small">
+        <Link href="/quests" className="muted small" transitionTypes={["nav-back"]}>
           ← My quests
         </Link>
       </p>
