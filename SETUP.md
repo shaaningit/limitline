@@ -29,6 +29,7 @@ Everything else below (logins, Strava, emails, your domain) can come later; the 
    5. `20261103000000_more_quests.sql`
    6. `20261125000000_waitlist.sql`
    7. `20261130000000_posts_and_brand_quests.sql` (posts that double embers, and brand quests)
+   8. `20261215000000_brand_quest_templates.sql` (brands request quests from ready-made templates)
 
    Never run anything from `supabase/tests/`. Those files are only for local tests.
 3. **Copy the keys.** In **Project Settings → API**, note the **Project URL** and the **publishable key**. You'll paste them into Vercel in step 3. If you'll use automatic Strava checking (below), also copy the **secret key** (`sb_secret_...`). It's secret: paste it only into Vercel, never into the app's code or a chat.
@@ -135,6 +136,15 @@ The app is now "do a quest, post it, get rewarded":
   brand, its Instagram (for the Collab), the title, which activity counts, what to post, the prize
   and the last day. It appears on the Brands tab straight away. **Close** hides it. The brand picks
   prize winners from the posts; record and hand those over yourself for now.
+- **Brands request their own quests (Dec 15).** Send brands to `/brands` (no login needed). They
+  pick one of the ready-made quests in `lib/rules/templates.ts`, set the prize, how many winners,
+  an optional coupon and the dates, and send it. You get an email if `NEXT_PUBLIC_FOUNDER_EMAIL`
+  and email sending are set up; either way it waits under **Admin → Brand quests → Requests from
+  brands** with the brand's email and coupon code (only you can see those two). Agree the fee and
+  collect it, then **Approve** (it goes live on the Brands tab from its start date) or **Reject**.
+  Nothing a brand sends reaches athletes until you approve it. Quests where the post itself is the
+  proof (like "Run a 42K in a suit") can be requested and approved, but athletes won't see them
+  until the next update adds post-only proof.
 - **Embers** are set in `lib/rules/config.ts` (`EMBERS.base` per finished quest, doubled by an
   approved post). The amount is still a placeholder.
 

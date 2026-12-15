@@ -80,3 +80,30 @@ describe("sendEmail", () => {
     expect(fetchMock.mock.calls[0][0]).toBe("https://api.resend.com/emails");
   });
 });
+
+describe("brandRequestEmail", () => {
+  it("gives the founder everything needed to approve, without saying it's live", async () => {
+    const { brandRequestEmail } = await import("./email");
+    const m = brandRequestEmail("founder@example.com", {
+      brand: "Suit Co",
+      contactEmail: "team@suitco.example",
+      instagram: "suitco",
+      templateId: "suit42k",
+      brief: "b",
+      prize: "A tailored suit",
+      winners: 3,
+      winnerRule: "brand_choice",
+      couponCode: "SUIT20",
+      couponOffer: "20% off any suit",
+      startsAt: null,
+      endsAt: "2027-01-15T18:29:00.000Z",
+      city: "Bangalore",
+    });
+    expect(m.subject).toBe("Brand quest request: Suit Co · Run a 42K in a suit");
+    expect(m.text).toContain("team@suitco.example");
+    expect(m.text).toContain("A tailored suit for 3 winners");
+    expect(m.text).toContain("20% off any suit (code SUIT20)");
+    expect(m.text).toContain("from approval to 2027-01-15, Bangalore");
+    expect(m.text).toContain("approve or reject");
+  });
+});

@@ -325,6 +325,7 @@ function BrandQuestList({ quests }: { quests: BrandQuest[] }) {
                   <Icon size={18} />
                 </span>
                 <span className="muted small">{quest.label}</span>
+                {b.city && <span className="muted small">· {b.city}</span>}
                 {b.prize && <span className="brand-prize">Prize: {b.prize}</span>}
               </span>
             </Link>

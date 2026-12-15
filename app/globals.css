@@ -1596,3 +1596,107 @@ textarea {
   line-height: 1.45;
   resize: vertical;
 }
+
+/* ---------- Brand page and quest templates (Dec 15) ---------- */
+.brands-h2 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-family: var(--font-display), sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+}
+.brand-templates {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.brand-templates li {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.brand-templates li.on {
+  border-color: var(--volt-line);
+  background: linear-gradient(180deg, rgb(206 255 0 / 0.06), var(--surface));
+}
+.brand-templates strong {
+  font-size: 18px;
+}
+.brand-templates li > span {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+.brand-templates .brand-template-meta {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.brand-templates .brand-template-proof {
+  color: var(--volt);
+  font-size: 13px;
+}
+.brand-template-pick {
+  justify-self: start;
+  margin-top: 6px;
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  font-weight: 800;
+  color: var(--volt);
+}
+.brands-card {
+  scroll-margin-top: var(--space-2);
+}
+.brands-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.brands-two input,
+.brands-two select {
+  width: 100%;
+  min-width: 0;
+}
+.brands-fieldset {
+  margin: 0 0 var(--space-2);
+  padding: 12px 14px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.brands-fieldset legend {
+  padding: 0 6px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.brands .hint {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.brands-fieldset > .hint {
+  margin: -6px 0 10px;
+}
+.brand-request {
+  align-items: flex-start;
+}
+.brand-request-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.brand-request {
+  align-items: flex-start;
+}
+.brand-request-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

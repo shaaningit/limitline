@@ -1,7 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { activeDaysThisWeek, weekdayIndex, weeklyStreak } from "@/lib/rules";
-import { PILOT_TIME_ZONE, type QuestId, type RejectReason } from "@/lib/rules/config";
+import { PILOT_TIME_ZONE, type QuestId, type RejectReason, type TemplateId, type WinnerRule } from "@/lib/rules/config";
 import type { PostRejectReason } from "@/lib/posts";
 import type { requireAthlete } from "./session";
 
@@ -42,7 +42,17 @@ export interface BrandQuest {
   brief: string;
   prize: string | null;
   ends_at: string;
+  // Added with brand quest templates (Dec 15); older brand quests have nulls here.
+  template_id: TemplateId | null;
+  winners_count: number | null;
+  winner_rule: WinnerRule | null;
+  coupon_offer: string | null;
+  city: string | null;
+  starts_at: string | null;
 }
+
+const BRAND_QUEST_FIELDS =
+  "id, brand, brand_instagram, title, quest_id, brief, prize, ends_at, template_id, winners_count, winner_rule, coupon_offer, city, starts_at";
 
 export async function getMyQuests(session: Session) {
   const { supabase, userId } = session;
@@ -71,31 +81,41 @@ export async function getMyQuests(session: Session) {
   };
 }
 
-// Brand quests that are still open, soonest ending first. RLS lets any member read them.
+// Brand quests that have started and are still open, soonest ending first. RLS shows members
+// only approved ('live') ones. Post-only quests stay hidden until their proof flow ships (Milestone 2).
 export async function getBrandQuests(session: Session): Promise<BrandQuest[]> {
   await connection(); // "still open" depends on now
+  const now = new Date().toISOString();
   const { data, error } = await session.supabase
     .from("brand_quests")
-    .select("id, brand, brand_instagram, title, quest_id, brief, prize, ends_at")
+    .select(BRAND_QUEST_FIELDS)
     .eq("active", true)
-    .gt("ends_at", new Date().toISOString())
+    .eq("proof", "activity_and_post")
+    .or(`starts_at.is.null,starts_at.lte.${now}`)
+    .gt("ends_at", now)
     .order("ends_at");
   if (error) throw new Error("Couldn't load brand quests");
   return (data ?? []) as BrandQuest[];
 }
 
-// One brand quest, open or not; `open` says whether entries are still accepted.
-export async function getBrandQuest(session: Session, id: string): Promise<(BrandQuest & { open: boolean }) | null> {
+// One brand quest, open or not; `open` says whether entries are accepted right now, and
+// `notStarted` whether it opens later. Post-only quests read as missing until Milestone 2.
+export async function getBrandQuest(
+  session: Session,
+  id: string,
+): Promise<(BrandQuest & { open: boolean; notStarted: boolean }) | null> {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null;
   const { data } = await session.supabase
     .from("brand_quests")
-    .select("id, brand, brand_instagram, title, quest_id, brief, prize, ends_at, active")
+    .select(`${BRAND_QUEST_FIELDS}, active`)
     .eq("id", id)
     .maybeSingle();
-  if (!data) return null;
+  if (!data || !data.quest_id) return null;
   await connection(); // "still open" depends on now
   const { active, ...bq } = data as BrandQuest & { active: boolean };
-  return { ...bq, open: active && new Date(bq.ends_at).getTime() > Date.now() };
+  const now = Date.now();
+  const notStarted = bq.starts_at !== null && new Date(bq.starts_at).getTime() > now;
+  return { ...bq, notStarted, open: active && !notStarted && new Date(bq.ends_at).getTime() > now };
 }
 
 // One of the athlete's own entries with its post and brand quest, for the "Post it" page.

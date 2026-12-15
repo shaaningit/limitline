@@ -28,3 +28,20 @@ export async function setBrandQuestActive(formData: FormData) {
   await supabase.from("brand_quests").update({ active }).eq("id", id);
   revalidatePath("/", "layout");
 }
+
+// A brand's request from /brands (Dec 15). Approving is the brand's verification: do it only once
+// the fee is agreed and paid. Only pending requests change, so a double click does nothing.
+export async function reviewBrandRequest(formData: FormData) {
+  const { supabase } = await requireFounder();
+  const id = String(formData.get("id") ?? "");
+  const decision = formData.get("decision");
+  if (decision !== "approve" && decision !== "reject") return;
+  const { error } = await supabase
+    .from("brand_quests")
+    .update({ status: decision === "approve" ? "live" : "rejected" })
+    .eq("id", id)
+    .eq("status", "pending");
+  if (error) redirect(`/admin/brands?error=${encodeURIComponent("Couldn't update that request")}`);
+  revalidatePath("/", "layout");
+  redirect(`/admin/brands?saved=${decision === "approve" ? "approved" : "rejected"}`);
+}

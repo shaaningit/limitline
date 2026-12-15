@@ -29,3 +29,4 @@ git -C "$ROOT" diff --quiet -- supabase/setup-all.sql 2>/dev/null || echo "note:
 "${PSQL[@]}" < "$ROOT/supabase/tests/access_rules.sql"
 "${PSQL[@]}" < "$ROOT/supabase/tests/waitlist.sql"
 "${PSQL[@]}" < "$ROOT/supabase/tests/posts_and_brand_quests.sql"
+"${PSQL[@]}" < "$ROOT/supabase/tests/brand_quest_templates.sql"

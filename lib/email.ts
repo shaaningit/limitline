@@ -1,5 +1,6 @@
 import { formatValue } from "@/lib/format";
-import { EMBERS, QUESTS, REJECT_REASONS, type QuestId, type RejectReason } from "@/lib/rules/config";
+import type { BrandRequest } from "@/lib/brand-requests";
+import { EMBERS, QUESTS, QUEST_TEMPLATES, REJECT_REASONS, WINNER_RULES, type QuestId, type RejectReason } from "@/lib/rules/config";
 
 export interface EmailMessage {
   to: string;
@@ -48,6 +49,25 @@ export function correctionEmail(to: string, r: ResultFacts, embersBefore: number
     to,
     subject: `Result corrected: ${quest}`,
     text: [...lines.filter(Boolean), "", `LIMITLINE: ${appLink()}`].join("\n"),
+  };
+}
+
+// Tells the founder a brand asked to launch a quest (15 Dec). Nothing is live until they approve it.
+export function brandRequestEmail(to: string, r: BrandRequest): EmailMessage {
+  const t = QUEST_TEMPLATES[r.templateId];
+  const day = (iso: string) => iso.slice(0, 10);
+  return {
+    to,
+    subject: `Brand quest request: ${r.brand} · ${t.title}`,
+    text: [
+      `${r.brand} (@${r.instagram}, ${r.contactEmail}) wants to launch "${t.title}".`,
+      `Prize: ${r.prize} for ${r.winners} winner${r.winners === 1 ? "" : "s"}. ${WINNER_RULES[r.winnerRule]}.`,
+      r.couponCode ? `Coupon for everyone approved: ${r.couponOffer} (code ${r.couponCode}).` : "No coupon.",
+      `Runs ${r.startsAt ? `from ${day(r.startsAt)}` : "from approval"} to ${day(r.endsAt)}${r.city ? `, ${r.city}` : ""}.`,
+      "",
+      "Agree the fee with them, then approve or reject it in Admin → Brand quests.",
+      `${process.env.APP_URL ?? ""}/admin/brands`,
+    ].join("\n"),
   };
 }
 

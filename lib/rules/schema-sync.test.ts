@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { POST_REJECT_REASONS } from "../posts";
-import { QUEST_IDS, REJECT_REASONS } from "./config";
+import { QUEST_IDS, QUEST_TEMPLATES, REJECT_REASONS, TEMPLATE_IDS, WINNER_RULES } from "./config";
 
 // The database lists quest ids and reject reasons too; fail if they drift from config.ts.
 const migrationsDir = join(__dirname, "../../supabase/migrations");
@@ -34,5 +34,24 @@ describe("database lists match lib/rules/config.ts", () => {
 
   it("reject reasons for posts", () => {
     expect(reasonLists("posts").at(-1)).toEqual(Object.keys(POST_REJECT_REASONS).sort());
+  });
+
+  it("quest templates: the check list and request_brand_quest()'s table", () => {
+    const check = sql.match(/template_id text check \(template_id in \(([^)]*)\)\)/)![1];
+    expect(quoted(check).sort()).toEqual([...TEMPLATE_IDS].sort());
+    const rows = [...sql.matchAll(/\('([a-zA-Z0-9]+)', '([^']*)', '(post_only|activity_and_post)', (null|'[a-zA-Z0-9]+')\)/g)].map((m) => ({
+      id: m[1],
+      title: m[2],
+      proof: m[3],
+      questId: m[4] === "null" ? undefined : m[4].slice(1, -1),
+    }));
+    expect(rows).toEqual(
+      TEMPLATE_IDS.map((id) => ({ id, title: QUEST_TEMPLATES[id].title, proof: QUEST_TEMPLATES[id].proof, questId: QUEST_TEMPLATES[id].questId })),
+    );
+  });
+
+  it("winner rules", () => {
+    const list = sql.match(/winner_rule text check \(winner_rule in \(([^)]*)\)\)/)![1];
+    expect(quoted(list).sort()).toEqual(Object.keys(WINNER_RULES).sort());
   });
 });

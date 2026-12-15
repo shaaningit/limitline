@@ -5,7 +5,7 @@ import { StravaConnectButton, StravaReturnMessage } from "@/components/strava-co
 import { getBrandQuest, getMyStrava } from "@/lib/data/athlete";
 import { requireAthlete } from "@/lib/data/session";
 import { questRules } from "@/lib/rules";
-import { EMBERS, QUESTS } from "@/lib/rules/config";
+import { CONTENT_RIGHTS, EMBERS, PILOT_TIME_ZONE, QUESTS, QUEST_TEMPLATES, WINNER_RULES } from "@/lib/rules/config";
 import { stravaEnabled } from "@/lib/strava/config";
 import { LinkForm } from "../../[questId]/link-form";
 
@@ -22,7 +22,11 @@ export default async function BrandQuestPage({ params, searchParams }: PageProps
   const rules = questRules(bq.quest_id);
   const open = bq.open;
   const enabled = stravaEnabled();
-  const ends = new Date(bq.ends_at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const day = (iso: string) =>
+    new Date(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: PILOT_TIME_ZONE });
+  const ends = day(bq.ends_at);
+  const template = bq.template_id ? QUEST_TEMPLATES[bq.template_id] : undefined;
+  const winners = bq.winners_count ?? 0;
 
   return (
     <>
@@ -36,21 +40,31 @@ export default async function BrandQuestPage({ params, searchParams }: PageProps
       <h1 className="ltitle">{bq.title}</h1>
       <p className="reward-line">
         {QUESTS[bq.quest_id].label} · <span className="ok">+{EMBERS.base} embers</span>, ×{EMBERS.postMultiplier} when you post it ·{" "}
-        {open ? `ends ${ends}` : "ended"}
+        {bq.notStarted && bq.starts_at ? `opens ${day(bq.starts_at)}` : open ? `ends ${ends}` : "ended"}
+        {bq.city ? ` · ${bq.city}` : ""}
       </p>
+      {template && <p className="muted">{template.description}</p>}
 
       <section className="brand-brief" aria-label={`${bq.brand} brief`}>
         <p className="eyebrow">What {bq.brand} wants to see</p>
         <p>{bq.brief}</p>
         {bq.prize && (
           <p>
-            <strong>Prize:</strong> {bq.prize}. {bq.brand} picks the winners from the posts.
+            <strong>Prize:</strong> {bq.prize}
+            {winners > 0 ? ` for ${winners === 1 ? "1 winner" : `${winners} winners`}` : ""}.{" "}
+            {bq.winner_rule ? `${WINNER_RULES[bq.winner_rule]}.` : `${bq.brand} picks the winners from the posts.`}
+          </p>
+        )}
+        {bq.coupon_offer && (
+          <p>
+            <strong>Everyone whose post is approved</strong> gets a {bq.brand} coupon: {bq.coupon_offer}.
           </p>
         )}
         <p className="muted small">
           To enter: finish the quest, then post it with @{HANDLE}
           {bq.brand_instagram ? ` and @${bq.brand_instagram}` : ""} as collaborators.
         </p>
+        {bq.template_id && <p className="muted small">{CONTENT_RIGHTS}</p>}
       </section>
 
       <h2>What counts</h2>
@@ -72,6 +86,8 @@ export default async function BrandQuestPage({ params, searchParams }: PageProps
             </div>
           )}
         </>
+      ) : bq.notStarted ? (
+        <p className="muted">This brand quest opens on {bq.starts_at ? day(bq.starts_at) : "its start date"}. Come back then.</p>
       ) : (
         <p className="muted">This brand quest has ended.</p>
       )}

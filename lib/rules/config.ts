@@ -95,3 +95,7 @@ export const REJECT_REASONS = {
 } as const;
 
 export type RejectReason = keyof typeof REJECT_REASONS;
+
+// Quest templates for brand quests (founder, 15 Dec) live in a sibling file; re-exported here
+// so everything still reads quest rules from one place.
+export * from "./templates";
